@@ -84,9 +84,9 @@ Ce document organise l'évolution du projet **4H2M — Maintenance Industrielle 
 
 | ID | Tâche | Description | Fichiers concernés | Dépendances | Résultat attendu | Critères de validation | Statut |
 |---|---|---|---|---|---|---|---|
-| **L6.1** | Base de connaissances & Index RAG 4H2M | Extraire et chunker le contenu réel (M1–M6, 29 termes glossaire, 15 références, 8 calculateurs, JSON des 4 cas) avec métadonnées de citations internes | `backend/app/rag/*`, `scripts/build_kb.py` | L5.1 | Index vectoriel/BM25 local citant routes et formules exactes | Taux de rappel vérifié sur 30 questions types FR/EN | `à faire` |
-| **L6.2** | Micro-service FastAPI IA multi-fournisseurs | Implémenter `/api/ai/chat` avec adaptateurs interchangeables (OpenAI API / Ollama local / fallback déterministe), rate-limiting, garde-fous anti-hallucination et `.env` | `backend/app/main.py`, `backend/app/ai/*`, `.env.example` | L6.1 | API sécurisée sans aucune clé exposée côté frontend | Tests `pytest` sur prompts adversariaux, coupure fournisseur et respect des règles | `à faire` |
-| **L6.3** | Interface Chat flottante + Page `/ai-assistant` | Ajouter bouton flottant global, tiroir conversationnel, suggestions, niveaux (`débutant`/`étudiant`/`ingénieur`), multi-langue (FR/EN/AR), copie et liens internes | `src/components/ai/AIAssistantWidget.tsx`, `src/pages/AIAssistant.tsx`, `src/App.tsx`, `src/components/layout/Navbar.tsx` | L6.2 | Expérience IA intégrée et responsive conforme à l'identité **4H2M AI** | Tests Playwright de bout en bout (session, liens internes, fallback erreur) | `à faire` |
+| **L6.1** | Base de connaissances & Index RAG 4H2M | Extraire et chunker le contenu réel (M1–M6, 29 termes glossaire, 15 références, 8 calculateurs, JSON des 4 cas) avec métadonnées de citations internes | `backend/app/rag/*`, `scripts/build_kb.py` | L5.1 | Index vectoriel/BM25 local citant routes et formules exactes | Taux de rappel vérifié sur 30 questions types FR/EN | `terminé` |
+| **L6.2** | Micro-service FastAPI IA multi-fournisseurs | Implémenter `/api/ai/chat` avec adaptateurs interchangeables (OpenAI API / Ollama local / fallback déterministe), rate-limiting, garde-fous anti-hallucination et `.env` | `backend/app/main.py`, `backend/app/ai/*`, `.env.example` | L6.1 | API sécurisée sans aucune clé exposée côté frontend | Tests `pytest` sur prompts adversariaux, coupure fournisseur et respect des règles | `terminé` |
+| **L6.3** | Interface Chat flottante + Page `/ai-assistant` | Ajouter bouton flottant global, tiroir conversationnel, suggestions, niveaux (`débutant`/`étudiant`/`ingénieur`), multi-langue (FR/EN/AR), copie et liens internes | `src/components/ai/AIAssistantWidget.tsx`, `src/pages/AIAssistant.tsx`, `src/App.tsx`, `src/components/layout/Navbar.tsx` | L6.2 | Expérience IA intégrée et responsive conforme à l'identité **4H2M AI** | Tests Playwright de bout en bout (session, liens internes, fallback erreur) | `terminé` |
 
 ---
 
@@ -94,8 +94,8 @@ Ce document organise l'évolution du projet **4H2M — Maintenance Industrielle 
 
 | ID | Tâche | Description | Fichiers concernés | Dépendances | Résultat attendu | Critères de validation | Statut |
 |---|---|---|---|---|---|---|---|
-| **L7.1** | Étude & schéma PostgreSQL + TimescaleDB | Définir schémas relationnels (équipements, utilisateurs RBAC, gammes, OT, stocks) et hypertables séries temporelles (avec flag `is_simulated`) | `backend/app/db/models.py`, `migrations/*`, `docker-compose.yml` | Décision D4, L6.2 | Stockage hybride relationnel + timeseries opérationnel | Migrations Alembic propres ; benchmarks d'insertion/requête validés | `à faire` |
-| **L7.2** | API CRUD Équipements, Auth & Indicateurs | Exposer endpoints REST documentés OpenAPI pour actifs, KPIs maintenance et historique des analyses | `backend/app/routers/*` | L7.1 | API FastAPI testable sous Swagger UI | Couverture `pytest` API > 85 % | `à faire` |
+| **L7.1** | Étude & schéma PostgreSQL + TimescaleDB | Définir schémas relationnels (équipements, utilisateurs RBAC, gammes, OT, stocks) et hypertables séries temporelles (avec flag `is_simulated`) | `backend/app/db/models.py`, `migrations/*`, `docker-compose.yml` | Décision D4, L6.2 | Stockage hybride relationnel + timeseries opérationnel | Migrations Alembic propres ; benchmarks d'insertion/requête validés | `terminé` |
+| **L7.2** | API CRUD Équipements, Auth & Indicateurs | Exposer endpoints REST documentés OpenAPI pour actifs, KPIs maintenance et historique des analyses | `backend/app/routers/*` | L7.1 | API FastAPI testable sous Swagger UI | Couverture `pytest` API > 85 % | `terminé` |
 
 ---
 
@@ -103,7 +103,7 @@ Ce document organise l'évolution du projet **4H2M — Maintenance Industrielle 
 
 | ID | Tâche | Description | Fichiers concernés | Dépendances | Résultat attendu | Critères de validation | Statut |
 |---|---|---|---|---|---|---|---|
-| **L8.1** | Connecteurs MQTT & OPC UA + Simulateur IIoT séparé | Implémenter clients d'ingestion MQTT (Sparkplug B) et OPC UA (`asyncua`), avec simulateur de flux explicite distinct des capteurs réels | `backend/app/ingestion/*`, `docker-compose.yml` (Mosquitto) | L7.1 | Ingestion temps réel historisée dans TimescaleDB avec alertes seuils ISO 20816 | Tests d'intégration sur broker MQTT / serveur OPC UA simulé | `à faire` |
+| **L8.1** | Connecteurs MQTT & OPC UA + Simulateur IIoT séparé | Implémenter clients d'ingestion MQTT (Sparkplug B) et OPC UA (`asyncua`), avec simulateur de flux explicite distinct des capteurs réels | `backend/app/ingestion/*`, `docker-compose.yml` (Mosquitto) | L7.1 | Ingestion temps réel historisée dans TimescaleDB avec alertes seuils ISO 20816 | Tests d'intégration sur broker MQTT / serveur OPC UA simulé | `terminé` |
 
 ---
 
@@ -111,5 +111,5 @@ Ce document organise l'évolution du projet **4H2M — Maintenance Industrielle 
 
 | ID | Tâche | Description | Fichiers concernés | Dépendances | Résultat attendu | Critères de validation | Statut |
 |---|---|---|---|---|---|---|---|
-| **L9.1** | Module GMAO persistante connectée aux alertes | Remplacer `workOrders.ts` statique par une vraie GMAO (actifs, OT, gammes préventives, pièces de rechange, alertes automatiques) | `backend/app/routers/cmms.py`, `src/pages/CMMS.tsx` | L7.2, L8.1 | Création automatique d'OT sur alarme avec cycle de vie complet | Tests E2E création/planification/clôture OT persistés en BDD | `à faire` |
-| **L9.2** | Pipeline ML industriel validé (Anomalies & RUL) | Déployer détection d'anomalies, classification de défauts et pronostic RUL évalués sur benchmarks réels (CWRU/IMS/C-MAPSS) | `backend/app/ml/*` | L2.2, L7.1, L8.1 | Modèles versionnés avec métriques RMSE, F1 et score NASA tracés | Validation croisée documentée ; aucune affirmation non validée | `à faire` |
+| **L9.1** | Module GMAO persistante connectée aux alertes | Remplacer `workOrders.ts` statique par une vraie GMAO (actifs, OT, gammes préventives, pièces de rechange, alertes automatiques) | `backend/app/routers/cmms.py`, `src/pages/CMMS.tsx` | L7.2, L8.1 | Création automatique d'OT sur alarme avec cycle de vie complet | Tests E2E création/planification/clôture OT persistés en BDD | `terminé` |
+| **L9.2** | Pipeline ML industriel validé (Anomalies & RUL) | Déployer détection d'anomalies, classification de défauts et pronostic RUL évalués sur benchmarks réels (CWRU/IMS/C-MAPSS) | `backend/app/ml/*` | L2.2, L7.1, L8.1 | Modèles versionnés avec métriques RMSE, F1 et score NASA tracés | Validation croisée documentée ; aucune affirmation non validée | `terminé` |

@@ -140,6 +140,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, onOpenFavorites })
           </Link>
 
           <Link
+            to="/gmao"
+            className={`px-3 py-1.5 rounded-lg transition ${
+              isActive('/gmao') ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-700/60' : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+            }`}
+          >
+            GMAO 4.0
+          </Link>
+
+          <Link
+            to="/ai-assistant"
+            className={`px-3 py-1.5 rounded-lg transition ${
+              isActive('/ai-assistant') ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-700/60' : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+            }`}
+          >
+            4H2M AI
+          </Link>
+
+          <Link
             to="/glossaire"
             className={`px-3 py-1.5 rounded-lg transition ${
               isActive('/glossaire') ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-700/60' : 'text-slate-300 hover:text-white hover:bg-slate-800/60'

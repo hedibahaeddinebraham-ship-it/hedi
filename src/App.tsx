@@ -7,6 +7,7 @@ import { Footer } from './components/layout/Footer';
 import { ReadingProgress } from './components/common/ReadingProgress';
 import { GlobalSearchModal } from './components/common/GlobalSearchModal';
 import { FavoritesDrawer } from './components/common/FavoritesDrawer';
+import { AIAssistantWidget } from './components/ai/AIAssistantWidget';
 
 // Lazy load pages for better performance
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
@@ -20,6 +21,8 @@ const Calculateurs = lazy(() => import('./pages/Calculateurs').then(m => ({ defa
 const Glossaire = lazy(() => import('./pages/Glossaire').then(m => ({ default: m.Glossaire })));
 const EtudesDeCas = lazy(() => import('./pages/EtudesDeCas').then(m => ({ default: m.EtudesDeCas })));
 const Bibliographie = lazy(() => import('./pages/Bibliographie').then(m => ({ default: m.Bibliographie })));
+const AIAssistant = lazy(() => import('./pages/AIAssistant').then(m => ({ default: m.AIAssistant })));
+const CMMS = lazy(() => import('./pages/CMMS').then(m => ({ default: m.CMMS })));
 
 const LoadingFallback: React.FC = () => (
   <div className="flex items-center justify-center min-h-[60vh]">
@@ -57,6 +60,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <Footer />
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <FavoritesDrawer isOpen={favoritesOpen} onClose={() => setFavoritesOpen(false)} />
+      <AIAssistantWidget />
     </div>
   );
 };
@@ -79,6 +83,8 @@ function App() {
               <Route path="/etudes-de-cas" element={<EtudesDeCas />} />
               <Route path="/glossaire" element={<Glossaire />} />
               <Route path="/bibliographie" element={<Bibliographie />} />
+              <Route path="/ai-assistant" element={<AIAssistant />} />
+              <Route path="/gmao" element={<CMMS />} />
               <Route path="*" element={
                 <div className="flex flex-col items-center justify-center min-h-[70vh] gap-4 text-center px-4">
                   <span className="text-8xl font-black text-slate-700">404</span>

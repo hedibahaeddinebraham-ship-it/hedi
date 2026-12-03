@@ -8,6 +8,8 @@ import { BearingFrequencyCalculator } from '../../src/components/interactive/Bea
 import { EnergySavingsCalculator } from '../../src/components/interactive/EnergySavingsCalculator';
 import { Bibliographie } from '../../src/pages/Bibliographie';
 import { GlobalSearchModal } from '../../src/components/common/GlobalSearchModal';
+import { AIAssistantWidget } from '../../src/components/ai/AIAssistantWidget';
+import { CMMS } from '../../src/pages/CMMS';
 
 describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
   beforeEach(() => {
@@ -53,5 +55,31 @@ describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
     const input = screen.getByPlaceholderText(/Rechercher une notion/i);
     fireEvent.change(input, { target: { value: 'BPFI' } });
     expect(screen.getAllByText(/BPFI/i).length).toBeGreaterThan(0);
+  });
+
+  it('AIAssistantWidget opens drawer and answers via offline RAG fallback', async () => {
+    render(
+      <MemoryRouter>
+        <AIAssistantWidget />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Ouvrir 4H2M AI/i }));
+    const input = screen.getByPlaceholderText(/Question sur 4H2M/i);
+    fireEvent.change(input, { target: { value: 'SKF 6312' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(await screen.findByText(/121\.75 Hz/i)).toBeInTheDocument();
+  });
+
+  it('CMMS page renders simulated equipment and creates a local work order', () => {
+    render(
+      <MemoryRouter>
+        <CMMS />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(/GMAO 4\.0 & Supervision IIoT/i)).toBeInTheDocument();
+    const input = screen.getByPlaceholderText(/Nouvel ordre de travail/i);
+    fireEvent.change(input, { target: { value: 'Vérifier capteur IEPE' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(screen.getByText('Vérifier capteur IEPE')).toBeInTheDocument();
   });
 });
