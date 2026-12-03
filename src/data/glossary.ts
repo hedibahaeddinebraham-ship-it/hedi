@@ -68,7 +68,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     termEn: 'Overall Equipment Effectiveness',
     category: 'Lean Maintenance',
     definition: 'Indicateur standardisé mesurant l’efficacité globale d’un moyen de production en comparant le temps utile réel de production conforme au temps d’ouverture planifié.',
-    standardReference: 'Norme AFNOR NF B05-411 / JIPM',
+    standardReference: 'AFNOR NF E60-182 / JIPM',
     formula: 'TRS = D \\times P \\times Q = \\frac{\\text{Temps Utile}}{\\text{Temps Requis}}'
   },
   {

@@ -1098,7 +1098,7 @@ def generate_html(bearing_info, timeline_data, fft_data, rel_data, strat_data, o
                   <td><strong>Seuil Alerte ISO 20816-3 (Zone C)</strong></td>
                   <td class="font-mono text-amber-400 font-bold">4.5</td>
                   <td>mm/s RMS</td>
-                  <td>Groupe 1 (Machines rigides > 15 kW)</td>
+                  <td>Groupe 2 (15–300 kW, montage souple : B/C = 4.5, C/D = 7.1)</td>
                 </tr>
                 <tr>
                   <td><strong>Seuil Danger Arrêt (Zone D)</strong></td>

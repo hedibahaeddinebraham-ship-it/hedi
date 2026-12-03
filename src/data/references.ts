@@ -195,5 +195,70 @@ export const SCIENTIFIC_REFERENCES: ScientificReference[] = [
     keyTakeaways: 'Méthodologie standardisée pour l’arbitrage investissement (CAPEX) vs exploitation/maintenance (OPEX) et calcul de la valeur actuelle nette (VAN) sur la durée de vie.',
     verified: true,
     citationShort: 'ISO 15663:2021'
+  },
+  {
+    id: 'iso-55000',
+    authors: 'Organisation internationale de normalisation (ISO)',
+    year: 2024,
+    title: 'ISO 55000:2024 — Gestion d\'actifs — Vocabulaire, vue d\'ensemble et principes',
+    publisherOrJournal: 'ISO Genève',
+    doiOrUrl: 'https://www.iso.org/standard/83053.html',
+    type: 'Norme internationale',
+    modules: ['Module 1', 'Module 2'],
+    keyTakeaways: 'Cadre de gouvernance de la gestion d’actifs physiques (alignement valeur, cycle de vie, prise de décision basée sur le risque) en complément d’ISO 55001.',
+    verified: true,
+    citationShort: 'ISO 55000:2024'
+  },
+  {
+    id: 'iso-14224',
+    authors: 'Organisation internationale de normalisation (ISO)',
+    year: 2016,
+    title: 'ISO 14224:2016 — Industries du pétrole, de la pétrochimie et du gaz naturel — Collecte et échange de données de fiabilité et de maintenance des équipements',
+    publisherOrJournal: 'ISO Genève',
+    doiOrUrl: 'https://www.iso.org/standard/64076.html',
+    type: 'Norme internationale',
+    modules: ['Module 1', 'Module 2'],
+    keyTakeaways: 'Taxonomie hiérarchique des équipements, modes de défaillance, causes et actions de maintenance pour structurer des bases GMAO exploitables en fiabilité.',
+    verified: true,
+    citationShort: 'ISO 14224:2016'
+  },
+  {
+    id: 'iso-20816-3',
+    authors: 'Organisation internationale de normalisation (ISO)',
+    year: 2022,
+    title: 'ISO 20816-3:2022 — Vibrations mécaniques — Mesurage et évaluation des vibrations de machines — Partie 3 : Machines industrielles de puissance > 15 kW (120 à 30 000 tr/min)',
+    publisherOrJournal: 'ISO Genève',
+    doiOrUrl: 'https://www.iso.org/standard/78311.html',
+    type: 'Norme internationale',
+    modules: ['Module 4', 'Module 5'],
+    keyTakeaways: 'Fixe les seuils de sévérité vibratoire (Zones A, B, C, D) selon le Groupe machine (1 : >300 kW ; 2 : 15–300 kW) et la rigidité du support (ex. Groupe 2 souple : B/C = 4,5 mm/s, C/D = 7,1 mm/s).',
+    verified: true,
+    citationShort: 'ISO 20816-3:2022'
+  },
+  {
+    id: 'iso-50006',
+    authors: 'Organisation internationale de normalisation (ISO)',
+    year: 2023,
+    title: 'ISO 50006:2023 — Systèmes de management de l\'énergie — Évaluation de la performance énergétique à l\'aide des IPÉ (EnPI) et des SER (EnB)',
+    publisherOrJournal: 'ISO Genève',
+    doiOrUrl: 'https://www.iso.org/standard/82605.html',
+    type: 'Norme internationale',
+    modules: ['Module 6'],
+    keyTakeaways: 'Méthode de construction des régressions de référence énergétique (SER / EnB) et de suivi des indicateurs normalisés (IPÉ / EnPI) pour prouver les gains ISO 50001.',
+    verified: true,
+    citationShort: 'ISO 50006:2023'
+  },
+  {
+    id: 'afnor-nf-e60-182',
+    authors: 'AFNOR Normalisation',
+    year: 2002,
+    title: 'NF E60-182 — Moyens de production — Temps d\'état et indicateurs de performance (TRS, TRG, TRE)',
+    publisherOrJournal: 'AFNOR Éditions',
+    doiOrUrl: 'https://www.boutique.afnor.org/',
+    type: 'Norme internationale',
+    modules: ['Module 3'],
+    keyTakeaways: 'Normalise en France la décomposition des temps d’état des moyens de production et distingue rigoureusement TRS (sur Temps Requis), TRG (sur Temps d’Ouverture) et TRE.',
+    verified: true,
+    citationShort: 'NF E60-182'
   }
 ];

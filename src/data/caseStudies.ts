@@ -40,7 +40,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
         label: 'Vitesse RMS observée',
         formula: 'v_RMS = sqrt( (1 / T) · ∫ v²(t) dt )',
         result: '5.82 mm/s',
-        explanation: 'Dépassement du seuil de criticité Zone B (2.8 mm/s) et franchissement de la Zone C (Alerte d’intervention sous 15 jours).'
+        explanation: 'Dépassement du seuil Zone B souple (4.5 mm/s) et entrée en Zone C (Alerte d’intervention sous 15 jours) selon ISO 20816-3 Groupe 2 (15–300 kW, montage souple).'
       },
       {
         label: 'Indicateur Kurtosis',
@@ -67,7 +67,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       'Régler les alarmes SCADA : envoi automatique d’un ordre de travail GMAO prioritaire si v_RMS dépasse 6.5 mm/s.'
     ],
     limitations: 'Les données spectrales proviennent de la calibration du banc expérimental CWRU recalé sur les ratios physiques de l’ISO 20816-3.',
-    applicableStandards: ['ISO 20816-3:2016', 'ISO 13373-2:2016', 'ISO 18434-1:2008', 'NF EN 13306']
+    applicableStandards: ['ISO 20816-3:2022', 'ISO 13373-2:2016', 'ISO 18434-1:2008', 'NF EN 13306']
   },
   {
     id: 'case-oee-line',
@@ -299,6 +299,6 @@ export const CASE_STUDIES: CaseStudyData[] = [
       'Alimenter la base de données de fiabilité du constructeur pour affiner le modèle de vieillissement de la flotte.'
     ],
     limitations: 'Les données proviennent du jeu de référence NASA C-MAPSS mondialement reconnu pour l’évaluation des algorithmes de pronostic PHM.',
-    applicableStandards: ['ISO 13374 (MIMOSA OSA-CBM)', 'IEEE PHM Standard 1856', 'SAE AIR6504 (Civil Aerospace PHM)', 'FAA AC 120-17A']
+    applicableStandards: ['ISO 13374 (MIMOSA OSA-CBM)', 'IEEE 1856 (PHM)', 'SAE AIR6504', 'FAA AC 120-17B']
   }
 ];
