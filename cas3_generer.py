@@ -67,15 +67,18 @@ def calculate_energy_baseline():
     # P_spec = kW / (Nm3/min * 60) = kWh / Nm3
     p_spec = [round(float(p / (q * 60.0)), 4) for p, q in zip(puissances, debits)]
     
-    # Métriques annuelles normalisées
-    volume_annuel_nm3 = 7800000.0
+    # Métriques annuelles normalisées (6 500 h sous pression / an)
+    heures_sous_pression_an = 6500.0
+    volume_annuel_nm3 = 7800000.0   # 1 200 Nm³/h × 6 500 h
     conso_annuelle_kwh = 1176000.0
     tarif_elec = 0.16  # € / kWh
     facture_initiale = conso_annuelle_kwh * tarif_elec  # 188 160 €
     
-    # Fuites : 380 Nm3/h * 8 760 h = 3 328 800 Nm3/an (soit ~31.8% du volume produit)
-    taux_fuite_initial = 31.8
+    # Fuites : 380 Nm3/h * 6 500 h = 2 470 000 Nm3/an (soit exactement 31.67% du volume annuel produit)
     debit_fuite_nm3_h = 380.0
+    volume_fuite_annuel_nm3 = debit_fuite_nm3_h * heures_sous_pression_an
+    taux_fuite_initial = round((volume_fuite_annuel_nm3 / volume_annuel_nm3) * 100.0, 2)
+    puissance_specifique_moy = round(conso_annuelle_kwh / volume_annuel_nm3, 4)
     
     return {
         'hours': hours.tolist(),
@@ -83,65 +86,96 @@ def calculate_energy_baseline():
         'puissances': puissances,
         'pressions': pressions,
         'puissance_specifique': p_spec,
+        'heures_sous_pression_an': int(heures_sous_pression_an),
         'volume_annuel_nm3': int(volume_annuel_nm3),
+        'volume_fuite_annuel_nm3': int(volume_fuite_annuel_nm3),
         'conso_annuelle_kwh': int(conso_annuelle_kwh),
         'tarif_elec_eur_kwh': tarif_elec,
         'facture_initiale_eur': int(facture_initiale),
         'debit_fuite_nm3_h': debit_fuite_nm3_h,
         'taux_fuite_initial_pct': taux_fuite_initial,
-        'puissance_specifique_moyenne': 0.1508,  # kWh / Nm3
+        'puissance_specifique_moyenne': puissance_specifique_moy,  # 0.1508 kWh / Nm3
         'pression_reseau_actuelle_bar': 8.2,
         'pression_requise_postes_bar': 6.2,
         'chute_pression_filtres_bar': 0.8
     }
 
-def calculate_savings_and_roi():
+def calculate_savings_and_roi(baseline_data=None):
     """Chiffre les 4 actions d'économie ISO 50001, le temps de retour et le CO2 évité."""
-    tarif = 0.16
+    conso_base_kwh = float(baseline_data['conso_annuelle_kwh']) if baseline_data else 1176000.0
+    taux_fuite_init = float(baseline_data['taux_fuite_initial_pct']) if baseline_data else 31.67
+    taux_fuite_cible = 8.0
+    tarif = float(baseline_data['tarif_elec_eur_kwh']) if baseline_data else 0.16
     facteur_co2 = 0.052  # kg CO2 / kWh (ADEME Mix électrique français)
-    
-    # 1. Colmatage de 47 fuites d'air (Taux ramené de 31.8% à 8.0%)
-    kwh_gain_fuites = 185000.0
-    eur_gain_fuites = kwh_gain_fuites * tarif  # 29 600 €
-    
-    # 2. Abaissement de la pression de consigne réseau de 8.2 à 6.8 bars (-1.4 bar)
-    # Gain physique prouvé : ~ 7% de consommation électrique économisée par bar abattu
-    # 1.4 bar * 7% = 9.8% de gain sur l'énergie utile compresseur
-    kwh_gain_pression = 97000.0
-    eur_gain_pression = kwh_gain_pression * tarif  # 15 520 €
-    
-    # Total des économies cumulées
-    kwh_total_gain = kwh_gain_fuites + kwh_gain_pression  # 282 000 kWh / an
-    eur_total_gain = eur_gain_fuites + eur_gain_pression  # 45 120 € / an
-    co2_total_gain = (kwh_total_gain * facteur_co2) / 1000.0  # 14.66 tonnes CO2 / an
-    
+
+    # 1. Colmatage de 47 fuites d'air (Taux ramené de 31.67% à 8.0%, élasticité électrique charge/vide = 0.70)
+    delta_fuite = max(0.0, taux_fuite_init - taux_fuite_cible) / 100.0
+    kwh_gain_fuites = round(conso_base_kwh * delta_fuite * 0.70)
+    eur_gain_fuites = round(kwh_gain_fuites * tarif)
+
+    # Base résiduelle après colmatage des fuites
+    conso_residuelle = conso_base_kwh - kwh_gain_fuites
+
+    # 2. Remplacement des filtres coalescents colmatés (-0.8 bar de perte de charge, ~7% par bar)
+    kwh_gain_filtres = round(conso_residuelle * (0.8 * 0.07))
+    eur_gain_filtres = round(kwh_gain_filtres * tarif)
+
+    # 3. Abaissement de la consigne réseau & cascade VFD (-0.6 bar supplémentaire -> 8.2 à 6.8 bars, ~7% par bar)
+    kwh_gain_consigne = round(conso_residuelle * (0.6 * 0.07))
+    eur_gain_consigne = round(kwh_gain_consigne * tarif)
+
+    kwh_gain_pression = kwh_gain_filtres + kwh_gain_consigne
+    eur_gain_pression = eur_gain_filtres + eur_gain_consigne
+
+    # Total des économies électriques cumulées
+    kwh_total_gain = kwh_gain_fuites + kwh_gain_pression
+    eur_total_gain = round(kwh_total_gain * tarif)
+    pct_facture = round((kwh_total_gain / conso_base_kwh) * 100.0, 1)
+    co2_total_gain = (kwh_total_gain * facteur_co2) / 1000.0
+
+    # 4. Action thermique (Phase 2 optionnelle hors CAPEX électrique : récupération chaleur huile compresseur C3)
+    kwh_thermique_recuperable = round(conso_base_kwh * 0.12)  # ~12% valorisable en préchauffage ECS/atelier
+
     # Investissement initial (Audit acoustique + raccords pneumatiques + filtres neufs)
     cout_audit_ultrason = 4200.0
     cout_colmatage_pieces = 6500.0
     cout_filtres_coalescents = 3500.0
     capex_total = cout_audit_ultrason + cout_colmatage_pieces + cout_filtres_coalescents  # 14 200 €
-    
-    roi_mois = (capex_total / eur_total_gain) * 12.0  # 3.78 mois
-    
-    # Répartition des 47 fuites cartographiées
+
+    roi_mois = (capex_total / eur_total_gain) * 12.0
+
+    # Répartition des 47 fuites cartographiées (coût calculé exactement au prorata de eur_gain_fuites)
+    zones = [
+        ('Atelier Emboutissage / Presses', 16, 142.0),
+        ('Ligne de Soudure Robotisée', 12, 98.0),
+        ('Cabines de Traitement Peinture', 9, 74.0),
+        ('Postes Manuels d\'Assemblage', 7, 45.0),
+        ('Collecteur de Purge Centrale', 3, 21.0),
+    ]
+    total_debit_fuites = sum(z[2] for z in zones)
     fuites_detail = [
-        {'zone': 'Atelier Emboutissage / Presses', 'nb_fuites': 16, 'debit_perdu_nm3_h': 142.0, 'cout_annuel_eur': 11080},
-        {'zone': 'Ligne de Soudure Robotisée', 'nb_fuites': 12, 'debit_perdu_nm3_h': 98.0, 'cout_annuel_eur': 7640},
-        {'zone': 'Cabines de Traitement Peinture', 'nb_fuites': 9, 'debit_perdu_nm3_h': 74.0, 'cout_annuel_eur': 5770},
-        {'zone': 'Postes Manuels d\'Assemblage', 'nb_fuites': 7, 'debit_perdu_nm3_h': 45.0, 'cout_annuel_eur': 3510},
-        {'zone': 'Collecteur de Purge Centrale', 'nb_fuites': 3, 'debit_perdu_nm3_h': 21.0, 'cout_annuel_eur': 1600},
+        {
+            'zone': z[0],
+            'nb_fuites': z[1],
+            'debit_perdu_nm3_h': z[2],
+            'cout_annuel_eur': round(eur_gain_fuites * (z[2] / total_debit_fuites)),
+        }
+        for z in zones
     ]
 
     return {
         'gain_kwh_an': int(kwh_total_gain),
         'gain_eur_an': int(eur_total_gain),
-        'gain_pct_facture': 24.0,
+        'gain_pct_facture': pct_facture,
         'co2_evite_tonnes_an': round(co2_total_gain, 1),
         'capex_eur': int(capex_total),
         'roi_mois': round(roi_mois, 1),
+        'kwh_thermique_chaleur_fatale': int(kwh_thermique_recuperable),
         'actions': [
-            {'nom': 'Colmatage de 47 fuites d\'air', 'kwh': int(kwh_gain_fuites), 'eur': int(eur_gain_fuites), 'part': 65.6},
-            {'nom': 'Abaissement pression (-1.4 bar)', 'kwh': int(kwh_gain_pression), 'eur': int(eur_gain_pression), 'part': 34.4}
+            {'nom': '1. Colmatage de 47 fuites d\'air', 'kwh': int(kwh_gain_fuites), 'eur': int(eur_gain_fuites), 'part': round(kwh_gain_fuites / kwh_total_gain * 100, 1)},
+            {'nom': '2. Remplacement filtres (-0.8 bar)', 'kwh': int(kwh_gain_filtres), 'eur': int(eur_gain_filtres), 'part': round(kwh_gain_filtres / kwh_total_gain * 100, 1)},
+            {'nom': '3. Baisse consigne & VFD (-0.6 bar)', 'kwh': int(kwh_gain_consigne), 'eur': int(eur_gain_consigne), 'part': round(kwh_gain_consigne / kwh_total_gain * 100, 1)},
+            {'nom': '4. Récupération chaleur fatale (Phase 2)', 'kwh': 0, 'eur': 0, 'part': 0.0, 'note': f'{kwh_thermique_recuperable:,} kWh_th potentiels'},
         ],
         'fuites_detail': fuites_detail
     }
@@ -612,22 +646,22 @@ def generate_html(baseline_data, savings_data, rel_data, output_file):
 
       <button class="nav-item" onclick="showTab('tab-synthese')" id="nav-tab-synthese">
         <div style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;"><span>1. Synthèse Énergétique</span><span>📊</span></div>
-        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">-45 120 €/an | ROI 3.8 mois</div>
+        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">-{savings_data['gain_eur_an']:,} €/an | ROI {savings_data['roi_mois']} mois</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-enpi')" id="nav-tab-enpi">
         <div style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;"><span>2. Baseline & EnPI ISO 50001</span><span>📈</span></div>
-        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">P_spécifique = 0.151 kWh/Nm³</div>
+        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">P_spécifique = {baseline_data['puissance_specifique_moyenne']} kWh/Nm³</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-fuites')" id="nav-tab-fuites">
         <div style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;"><span>3. Détection Fuites (Week-end)</span><span>🔍</span></div>
-        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">380 Nm³/h (31.8% du débit)</div>
+        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">{baseline_data['debit_fuite_nm3_h']:.0f} Nm³/h ({baseline_data['taux_fuite_initial_pct']}% du volume)</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-actions')" id="nav-tab-actions">
         <div style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;"><span>4. Plan d'Économie & ROI</span><span>💰</span></div>
-        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">282 MWh/an économisés</div>
+        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">{savings_data['gain_kwh_an'] // 1000} MWh/an économisés</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-fiabilite')" id="nav-tab-fiabilite">
@@ -673,9 +707,9 @@ def generate_html(baseline_data, savings_data, rel_data, output_file):
         </div>
 
         <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 18px;">
-          L'air comprimé représente <strong>28% de la consommation électrique totale</strong> de l'usine (1 176 000 kWh/an, soit 188 000 €/an). 
-          L'audit initial a mis en évidence un <strong>taux de fuites critique de 31.8%</strong>, une pression de consigne réseau excessive (8.2 bars vs 6.2 bars requis) 
-          et des pertes de charge massives sur les filtres coalescents colmatés.
+          L'air comprimé représente <strong>28% de la consommation électrique totale</strong> de l'usine ({baseline_data['conso_annuelle_kwh']:,} kWh/an, soit {baseline_data['facture_initiale_eur']:,} €/an). 
+          L'audit initial sur {baseline_data['heures_sous_pression_an']:,} h/an sous pression a mis en évidence un <strong>taux de fuites critique de {baseline_data['taux_fuite_initial_pct']}%</strong> ({baseline_data['volume_fuite_annuel_nm3']:,} Nm³/an perdus), une pression de consigne réseau excessive (8.2 bars vs 6.2 bars requis) 
+          et des pertes de charge massives (0.8 bar) sur les filtres coalescents colmatés.
         </p>
 
         <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; margin: 20px 0;">
@@ -714,13 +748,13 @@ def generate_html(baseline_data, savings_data, rel_data, output_file):
           <div class="kpi-card">
             <div class="kpi-label">Économies Financières Annuelles</div>
             <div class="kpi-value text-emerald-400">-{savings_data['gain_eur_an']:,} <span style="font-size: 13px; color: var(--accent-cyan);">€ / an</span></div>
-            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">-24.0% sur la facture globale</div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">-{savings_data['gain_pct_facture']}% sur la facture globale</div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-label">Énergie Électrique Évitée</div>
             <div class="kpi-value text-cyan-400">{savings_data['gain_kwh_an']:,} <span style="font-size: 13px; color: var(--accent-cyan);">kWh / an</span></div>
-            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">282 MWh économisés</div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">{savings_data['gain_kwh_an'] / 1000:.1f} MWh économisés</div>
           </div>
 
           <div class="kpi-card">
@@ -1173,17 +1207,18 @@ function initPlotlyCharts() {{
     yaxis2: {{ title: 'Débit (Nm³/min)', overlaying: 'y', side: 'right' }}
   }}), {{ responsive: true, displaylogo: false }});
 
-  // 4. Répartition des économies
+  // 4. Répartition des économies électriques
   const save = PAYLOAD.save;
+  const elecActions = save.actions.filter(a => a.kwh > 0);
   Plotly.newPlot('plot-actions-pie', [
     {{
-      labels: save.actions.map(a => a.nom),
-      values: save.actions.map(a => a.kwh),
+      labels: elecActions.map(a => a.nom),
+      values: elecActions.map(a => a.kwh),
       type: 'pie',
       hole: 0.45,
-      marker: {{ colors: ['#10b981', '#38bdf8'] }}
+      marker: {{ colors: ['#10b981', '#38bdf8', '#0284c7'] }}
     }}
-  ], Object.assign(getPlotlyLayout('Répartition des Économies Annuelles (282 000 kWh / an)'), {{
+  ], Object.assign(getPlotlyLayout('Répartition des Économies Électriques (' + save.gain_kwh_an.toLocaleString('fr-FR') + ' kWh / an)'), {{
   }}), {{ responsive: true, displaylogo: false }});
 
   // 5. Payback / ROI
@@ -1194,7 +1229,7 @@ function initPlotlyCharts() {{
       type: 'bar',
       marker: {{ color: ['#ef4444', '#10b981', '#059669', '#047857'] }}
     }}
-  ], Object.assign(getPlotlyLayout('Flux Financier & Temps de Retour (ROI = 3.8 mois)'), {{
+  ], Object.assign(getPlotlyLayout('Flux Financier & Temps de Retour (ROI = ' + save.roi_mois + ' mois)'), {{
     yaxis: {{ title: 'Euros (€)' }}
   }}), {{ responsive: true, displaylogo: false }});
 
@@ -1236,7 +1271,7 @@ def main():
     baseline_data = calculate_energy_baseline()
 
     print("2. Chiffrage des fuites d'air et du plan d'action ROI...")
-    savings_data = calculate_savings_and_roi()
+    savings_data = calculate_savings_and_roi(baseline_data)
 
     print("3. Analyse de fiabilité Weibull des blocs vis lubrifiées...")
     rel_data = calculate_compressor_reliability()

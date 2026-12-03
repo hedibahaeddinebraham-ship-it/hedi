@@ -180,44 +180,44 @@ export const CASE_STUDIES: CaseStudyData[] = [
       'Pression de consigne réseau actuelle': '8.2 bars relatifs',
       'Pression requise aux postes': '6.2 bars relatifs',
       'Chute de pression dans les filtres': '0.8 bar (filtres colmatés)',
-      'Débit de fuite estimé au repos': '380 Nm3/h (soit ~31% du débit moyen)'
+      'Débit de fuite estimé au repos': '380 Nm3/h (2 470 000 Nm3/an sur 6 500 h, soit 31.67% du volume)'
     },
     analysisMethodology: [
       '1. Établissement de la Situation Énergétique de Référence (SER / EnB) sur 12 mois corrélée aux heures de production.',
       '2. Suivi de l’Indicateur de Performance Énergétique (IPÉ / EnPI) spécifique : kWh consommé par Nm3 d’air comprimé produit à pression donnée.',
       '3. Campagne d’auscultation par caméra acoustique ultrasonore pour cartographier et quantifier 47 fuites d’air distinctes sur le réseau.',
       '4. Analyse thermographique des compresseurs : détection d’un refroidisseur d’huile partiellement encrassé.',
-      '5. Réduction de la pression de consigne réseau de 8.2 à 6.8 bars grâce au remplacement des filtres coalescents colmatés et à la mise en place d’un automate de cascade intelligent.'
+      '5. Réduction de la pression de consigne réseau de 8.2 à 6.8 bars grâce au remplacement des filtres coalescents colmatés (-0.8 bar) et à la mise en place d’un automate de cascade VFD (-0.6 bar).'
     ],
     keyCalculations: [
       {
-        label: 'Gains par colmatage des fuites d\'air (31% à 8%)',
-        formula: 'ΔE_fuites = P_elec_moyenne × ΔTaux_fuite × Heures_annuelles',
-        result: '185 000 kWh/an d’économies',
-        explanation: 'Économie directe de 29 600 €/an sur la facture électrique.'
+        label: 'Gains par colmatage des fuites d\'air (31.67% à 8%)',
+        formula: 'ΔE_fuites = 1 176 000 × (31,67% - 8%) × 0,70',
+        result: '194 851 kWh/an d’économies',
+        explanation: 'Économie directe de 31 176 €/an sur la facture électrique.'
       },
       {
         label: 'Gain par abaissement de pression (-1.4 bar)',
-        formula: 'ΔP_comp ≈ 7% par bar abattu → 1.4 × 7% = 9.8%',
-        result: '97 000 kWh/an d’économies',
-        explanation: 'Économie supplémentaire de 15 520 €/an.'
+        formula: 'ΔE_pression = E_résiduelle × (0,8 + 0,6) × 7% = 981 149 × 9,8%',
+        result: '96 152 kWh/an d’économies',
+        explanation: 'Filtres coalescents (-0,8 bar = 54 944 kWh/an) + consigne VFD (-0,6 bar = 41 208 kWh/an), soit 15 384 €/an.'
       },
       {
-        label: 'Économies totales cumulées',
-        formula: 'ΔE_total = 185 000 + 97 000 = 282 000 kWh/an',
-        result: '45 120 € / an d’économies financières',
-        explanation: 'Réduction de 24.0% de la facture électrique globale de la centrale d’air comprimé.'
+        label: 'Économies électriques totales cumulées',
+        formula: 'ΔE_total = 194 851 + 96 152 = 291 003 kWh/an',
+        result: '46 560 € / an d’économies financières',
+        explanation: 'Réduction de 24.7% de la facture électrique globale de la centrale d’air comprimé.'
       },
       {
         label: 'Impact environnemental (CO2 évité)',
-        formula: 'CO2 = 282 000 kWh × 0.052 kg CO2/kWh',
-        result: '14.6 tonnes CO2 / an évitées',
+        formula: 'CO2 = 291 003 kWh × 0.052 kg CO2/kWh',
+        result: '15.1 tonnes CO2 / an évitées',
         explanation: 'Contribution mesurable aux objectifs RSE et d’audit carbone de l’entreprise.'
       },
       {
         label: 'Temps de retour sur investissement (ROI)',
-        formula: 'ROI = Investissement (audit + colmatage + filtres) / Gains annuels = 14 200 / 45 120',
-        result: '3.8 mois',
+        formula: 'ROI = (14 200 / 46 560) × 12',
+        result: '3.7 mois',
         explanation: 'Retour sur investissement exceptionnel justifiant pleinement la mise en œuvre.'
       }
     ],

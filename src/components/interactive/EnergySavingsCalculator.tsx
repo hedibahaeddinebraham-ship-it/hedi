@@ -1,76 +1,66 @@
 import React, { useState, useMemo } from 'react';
-import { Calculator, Zap, Wind, DollarSign, Leaf, RotateCcw, TrendingUp } from 'lucide-react';
+import { Zap, Wind, Leaf, TrendingUp } from 'lucide-react';
+import {
+  CAS3_AIR_DEFAULTS,
+  computeCompressedAirSavings,
+  computeMotorReplacementSavings,
+} from '../../utils/energyMetrics';
 
 export const EnergySavingsCalculator: React.FC = () => {
   const [calculatorMode, setCalculatorMode] = useState<'motor' | 'compressed_air'>('compressed_air');
 
   // Motor inputs
   const [motorPowerKw, setMotorPowerKw] = useState<number>(55);
-  const [motorHoursYear, setMotorHoursYear] = useState<number>(6000); // 6000h
-  const [motorLoadPercent, setMotorLoadPercent] = useState<number>(80); // 80%
-  const [currentMotorEta, setCurrentMotorEta] = useState<number>(91.5); // IE1
-  const [newMotorEta, setNewMotorEta] = useState<number>(96.0); // IE4
-  const [motorReplacementCapex, setMotorReplacementCapex] = useState<number>(5200); // €
+  const [motorHoursYear, setMotorHoursYear] = useState<number>(6000);
+  const [currentMotorEta, setCurrentMotorEta] = useState<number>(91.5);
+  const [newMotorEta, setNewMotorEta] = useState<number>(96.0);
+  const [motorReplacementCapex, setMotorReplacementCapex] = useState<number>(5200);
 
-  // Air compressor inputs (Case 3 defaults)
+  // Air compressor inputs (Case 3 defaults: 1 176 000 kWh/an = 250 kW * 6500 h * ~72.4% charge moy.)
   const [compressorPowerKw, setCompressorPowerKw] = useState<number>(250);
-  const [compressorHoursYear, setCompressorHoursYear] = useState<number>(7500);
-  const [initialLeakRatePercent, setInitialLeakRatePercent] = useState<number>(31); // 31%
-  const [targetLeakRatePercent, setTargetLeakRatePercent] = useState<number>(8); // 8% post repair
-  const [pressureDeltaBar, setPressureDeltaBar] = useState<number>(1.4); // 8.2 -> 6.8 bar
-  const [airAuditCapex, setAirAuditCapex] = useState<number>(14200); // €
+  const [initialLeakRatePercent, setInitialLeakRatePercent] = useState<number>(CAS3_AIR_DEFAULTS.initialLeakRatePercent);
+  const [targetLeakRatePercent, setTargetLeakRatePercent] = useState<number>(CAS3_AIR_DEFAULTS.targetLeakRatePercent);
+  const [pressureDeltaBar, setPressureDeltaBar] = useState<number>(
+    +(CAS3_AIR_DEFAULTS.filterDeltaPBar + CAS3_AIR_DEFAULTS.setpointDeltaPBar).toFixed(1)
+  );
+  const [airAuditCapex, setAirAuditCapex] = useState<number>(CAS3_AIR_DEFAULTS.capexEur);
 
   // General economic factors
-  const [electricityCostPerKwh, setElectricityCostPerKwh] = useState<number>(0.16); // 0.16 €/kWh
-  const [co2FactorGPerKwh, setCo2FactorGPerKwh] = useState<number>(52); // 52 g CO2/kWh (French mix)
+  const [electricityCostPerKwh, setElectricityCostPerKwh] = useState<number>(CAS3_AIR_DEFAULTS.electricityCostPerKwh);
+  const [co2FactorGPerKwh, setCo2FactorGPerKwh] = useState<number>(CAS3_AIR_DEFAULTS.co2FactorGPerKwh);
 
   // Motor calculations
-  const motorResults = useMemo(() => {
-    const pShaft = motorPowerKw * (motorLoadPercent / 100);
-    const pElecInitial = pShaft / (currentMotorEta / 100);
-    const pElecNew = pShaft / (newMotorEta / 100);
-    const deltaKw = Math.max(pElecInitial - pElecNew, 0);
+  const motorResults = useMemo(
+    () =>
+      computeMotorReplacementSavings({
+        motorPowerKw,
+        motorHoursYear,
+        motorLoadPercent: 80,
+        currentMotorEtaPercent: currentMotorEta,
+        newMotorEtaPercent: newMotorEta,
+        motorReplacementCapex,
+        electricityCostPerKwh,
+        co2FactorGPerKwh,
+      }),
+    [motorPowerKw, motorHoursYear, currentMotorEta, newMotorEta, electricityCostPerKwh, co2FactorGPerKwh, motorReplacementCapex]
+  );
 
-    const kwhSavedYear = deltaKw * motorHoursYear;
-    const eurosSavedYear = kwhSavedYear * electricityCostPerKwh;
-    const co2TonnesAvoidedYear = (kwhSavedYear * (co2FactorGPerKwh / 1000)) / 1000;
-    const paybackMonths = eurosSavedYear > 0 ? (motorReplacementCapex / eurosSavedYear) * 12 : 0;
-
-    return {
-      kwhSavedYear: Math.round(kwhSavedYear),
-      eurosSavedYear: Math.round(eurosSavedYear),
-      co2TonnesAvoidedYear: +co2TonnesAvoidedYear.toFixed(2),
-      paybackMonths: +paybackMonths.toFixed(1)
-    };
-  }, [motorPowerKw, motorHoursYear, motorLoadPercent, currentMotorEta, newMotorEta, electricityCostPerKwh, co2FactorGPerKwh, motorReplacementCapex]);
-
-  // Compressed air calculations
+  // Compressed air calculations (synchronisé avec cas3_generer.py : 1 176 000 kWh/an pour 250 kW installés)
   const airResults = useMemo(() => {
-    // Annual baseline consumption
-    const totalKwhYear = compressorPowerKw * compressorHoursYear * 0.75; // 75% average load
-
-    // 1. Leak reduction savings
-    const deltaLeakRate = Math.max(initialLeakRatePercent - targetLeakRatePercent, 0) / 100;
-    const leakKwhSaved = totalKwhYear * deltaLeakRate * 0.70; // 70% of leak reduction translates into electrical savings
-
-    // 2. Pressure reduction savings: ~7% per bar reduced
-    const pressureSavingsRatio = (pressureDeltaBar * 0.07);
-    const pressureKwhSaved = (totalKwhYear - leakKwhSaved) * pressureSavingsRatio;
-
-    const totalKwhSaved = leakKwhSaved + pressureKwhSaved;
-    const totalEurosSaved = totalKwhSaved * electricityCostPerKwh;
-    const co2TonnesAvoidedYear = (totalKwhSaved * (co2FactorGPerKwh / 1000)) / 1000;
-    const paybackMonths = totalEurosSaved > 0 ? (airAuditCapex / totalEurosSaved) * 12 : 0;
-
-    return {
-      totalKwhSaved: Math.round(totalKwhSaved),
-      totalEurosSaved: Math.round(totalEurosSaved),
-      leakEurosSaved: Math.round(leakKwhSaved * electricityCostPerKwh),
-      pressureEurosSaved: Math.round(pressureKwhSaved * electricityCostPerKwh),
-      co2TonnesAvoidedYear: +co2TonnesAvoidedYear.toFixed(2),
-      paybackMonths: +paybackMonths.toFixed(1)
-    };
-  }, [compressorPowerKw, compressorHoursYear, initialLeakRatePercent, targetLeakRatePercent, pressureDeltaBar, electricityCostPerKwh, co2FactorGPerKwh, airAuditCapex]);
+    const baselineKwhYear = (compressorPowerKw / 250) * CAS3_AIR_DEFAULTS.baselineKwhYear;
+    const filterShare = Math.min(0.8, Math.max(0, pressureDeltaBar));
+    const setpointShare = Math.max(0, pressureDeltaBar - filterShare);
+    return computeCompressedAirSavings({
+      baselineKwhYear,
+      initialLeakRatePercent,
+      targetLeakRatePercent,
+      filterDeltaPBar: filterShare,
+      setpointDeltaPBar: setpointShare,
+      capexEur: airAuditCapex,
+      electricityCostPerKwh,
+      co2FactorGPerKwh,
+    });
+  }, [compressorPowerKw, initialLeakRatePercent, targetLeakRatePercent, pressureDeltaBar, electricityCostPerKwh, co2FactorGPerKwh, airAuditCapex]);
 
   return (
     <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-5 md:p-6 shadow-xl">
