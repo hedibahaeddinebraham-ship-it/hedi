@@ -1,0 +1,8 @@
+========================================================================
+LIVRABLE AUTONOME : ÉTUDES DE CAS 4H2M (MAINTENANCE INDUSTRIELLE 4.0)
+========================================================================
+1. COMMENT OUVRIR : Double-cliquez directement sur le fichier "index.html" dans ce dossier avec n'importe quel navigateur (Chrome, Firefox, Edge).
+2. SANS SERVEUR NI INTERNET : Ce livrable fonctionne à 100% hors-ligne en protocole file:// (Plotly, CSS, JS et données intégrés en local).
+3. CONTENU : Les 4 études de cas complètes (Moto-ventilateur 55 kW, Ligne de conditionnement, Centrale air 250 kW, Turboréacteur C-MAPSS).
+4. MODES D'AFFICHAGE : Pour chaque cas, basculez entre le « Rapport Interactif Autonome » (graphiques, curseurs, calculateurs) et la « Fiche Synthétique ».
+5. PLEIN ÉCRAN & THÈME : Cliquez sur « Ouvrir Plein Écran » pour afficher un cas seul, et utilisez le bouton soleil/lune en haut à droite pour le mode sombre/clair.
