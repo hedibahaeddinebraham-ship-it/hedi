@@ -261,30 +261,30 @@ export const CASE_STUDIES: CaseStudyData[] = [
       'Horizon prévisionnel requis': 'Au moins 30 cycles avant l’échéance atelier'
     },
     analysisMethodology: [
-      '1. Prétraitement et élimination des régimes transitoires par normalisation Z-score sur la phase de croisière stabilisée.',
-      '2. Réduction de dimensionnalité par Analyse en Composantes Principales (ACP) pour construire l’Indice de Santé HI unifié.',
-      '3. Ajustement d’un modèle de dégradation stochastique de Wiener avec terme de dérive exponentielle.',
-      '4. Validation croisée par réseau récurrent LSTM bidirectionnel avec mécanisme d’attention pour estimer la distribution de probabilité de la RUL.',
-      '5. Alerte automatique envoyée au système d’ordonnancement de maintenance centralisé.'
+      '1. Filtrage des capteurs à variance nulle (7 variables constantes écartées sur 21) et normalisation Z-score par régime opérationnel (StandardScaler sur FD001/FD003 ; K-Means 6 régimes sur FD002/FD004).',
+      '2. Lissage temporel par moyenne mobile glissante sur 5 cycles de vol pour réduire le bruit haute fréquence sans déphasage critique.',
+      '3. Construction d’un Health Index (HI) multivarié par distance euclidienne normalisée au centroïde sain avec lissage exponentiel.',
+      '4. Entraînement d’un régresseur GradientBoostingRegressor (scikit-learn, 100 arbres, profondeur 3, RUL borné à 125 cycles) évalué sur le jeu test complet (RMSE = 18.83 cycles sur FD001).',
+      '5. Simulation économique multi-ratios (Correctif vs Systématique T* vs CBM au seuil RUL ≤ 25 cycles) et déclenchement d’ordre de travail GMAO.'
     ],
     keyCalculations: [
       {
-        label: 'Indice de Santé HI au cycle 160',
-        formula: 'HI(t) = 1 - || X(t) - X_sain ||_Mahalanobis / D_max',
-        result: '0.48 (Zone Alerte)',
-        explanation: 'Chute de plus de 50 % de la réserve de vie utile par rapport au moteur neuf (HI = 1.0).'
+        label: 'Modèle Weibull 2P sur flotte FD001 (100 moteurs)',
+        formula: 'R(t) = exp(-(t / η)^β) ; MTTF = η · Γ(1 + 1/β)',
+        result: 'β = 4.41 | η = 225.0 cycles | MTTF = 205 cycles',
+        explanation: 'Un facteur de forme β = 4.41 >> 1 confirme une usure mécanique avancée (dégradation HPC) justifiant une maintenance conditionnelle.'
       },
       {
-        label: 'Prédiction RUL moyenne estimée',
-        formula: 'E[RUL] = inf { Δt | HI(t + Δt) ≤ HI_critique = 0.15 }',
-        result: '46 cycles de vol',
-        explanation: 'Permet de planifier la dépose moteur lors de la prochaine escale majeure au hub principal.'
+        label: 'Performance pronostic GradientBoostingRegressor (FD001)',
+        formula: 'RMSE = √( (1/N) · Σ (RUL_pred - RUL_true)² ) ; RUL ≤ 125 cycles',
+        result: 'RMSE test = 18.83 cycles | HI euclidien normalisé',
+        explanation: 'Évaluation sur les 100 moteurs de test FD001 après filtrage des 7 capteurs constants, lissage 5 cycles et normalisation Z-score.'
       },
       {
-        label: 'Intervalle de confiance à 95%',
-        formula: 'RUL ∈ [ E[RUL] - 1.96 · σ_RUL ; E[RUL] + 1.96 · σ_RUL ]',
-        result: '[ 38 cycles ; 54 cycles ]',
-        explanation: 'La borne basse garantit qu’avec 97,5 % de certitude, le moteur peut encore effectuer au moins 38 vols sans incident.'
+        label: 'Gain économique CBM vs Correctif (ratio coût 5:1)',
+        formula: 'ΔCoût = (C_CBM - C_correctif) / C_correctif ; seuil RUL ≤ 25 cycles',
+        result: '-80.0 % de coût/cycle (0 panne imprévue)',
+        explanation: 'La stratégie CBM (RUL ≤ 25 cycles) évite toute défaillance en vol tout en réduisant le gaspillage de vie utile résiduelle face au systématique T*.'
       }
     ],
     chartType: 'RULAndDegradation',

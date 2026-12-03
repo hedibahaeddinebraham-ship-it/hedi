@@ -22,6 +22,7 @@ from scipy import stats
 from scipy.special import gamma
 from scipy.optimize import minimize_scalar
 from scipy.integrate import quad
+from sklearn.cluster import KMeans
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import root_mean_squared_error
@@ -125,9 +126,10 @@ def calculate_reliability(train_df):
             return 1e9
         return (Cp * R_T + Cc * (1.0 - R_T)) / integ
 
-    # Calcul de T* pour plusieurs ratios Cc/Cp
+    # Calcul de T* pour tous les ratios entiers de 2 à 20 (slider UI continu)
     cost_opt_results = {}
-    for r in [2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0]:
+    for r_int in range(2, 21):
+        r = float(r_int)
         res = minimize_scalar(calc_renewal_cost, bounds=(40, 250), method='bounded', args=(r, 10000.0))
         cost_opt_results[str(r)] = {
             'T_star': round(float(res.x), 1),
@@ -184,12 +186,46 @@ def calculate_reliability(train_df):
         'cost_optimization': cost_opt_results,
     }
 
-def train_and_evaluate_rul(train_df, test_df, rul_true):
-    """Entraîne le modèle de prédiction RUL et évalue sur le jeu test."""
-    # Identification des capteurs informatifs
-    informative_sensors = [s for s, meta in SENSOR_METADATA.items() if meta['informative']]
+def _normalize_by_operating_regime(train_df, test_df, sensor_cols):
+    """Normalise les capteurs par régime opérationnel (K-Means 6 régimes si FD002/FD004, sinon StandardScaler)."""
+    op_cols = ['op_setting_1', 'op_setting_2', 'op_setting_3']
+    is_multi_regime = float(train_df['op_setting_1'].std()) > 1.0
 
-    # Cible RUL avec clipping standard à 125 cycles
+    train_norm = train_df[sensor_cols].copy().astype(float)
+    test_norm = test_df[sensor_cols].copy().astype(float)
+
+    if is_multi_regime:
+        kmeans = KMeans(n_clusters=6, random_state=42, n_init=10)
+        train_regimes = kmeans.fit_predict(train_df[op_cols])
+        test_regimes = kmeans.predict(test_df[op_cols])
+        for c in range(6):
+            mask_tr = train_regimes == c
+            mask_te = test_regimes == c
+            if mask_tr.sum() == 0:
+                continue
+            mean_c = train_norm.loc[mask_tr].mean()
+            std_c = train_norm.loc[mask_tr].std().replace(0.0, 1.0).fillna(1.0)
+            std_c[std_c < 1e-6] = 1.0
+            train_norm.loc[mask_tr] = (train_norm.loc[mask_tr] - mean_c) / std_c
+            if mask_te.sum() > 0:
+                test_norm.loc[mask_te] = (test_norm.loc[mask_te] - mean_c) / std_c
+        n_regimes = 6
+    else:
+        scaler = StandardScaler()
+        train_norm[:] = scaler.fit_transform(train_norm)
+        test_norm[:] = scaler.transform(test_norm)
+        n_regimes = 1
+
+    return train_norm, test_norm, n_regimes
+
+def train_and_evaluate_rul(train_df, test_df, rul_true):
+    """Entraîne le modèle GradientBoostingRegressor et évalue sur le jeu test."""
+    all_sensors = [f's_{i}' for i in range(1, 22)]
+    variances = train_df[all_sensors].var()
+    informative_sensors = [s for s in all_sensors if variances[s] >= 1e-6 and SENSOR_METADATA[s]['informative']]
+    if not informative_sensors:
+        informative_sensors = [s for s in all_sensors if variances[s] >= 1e-6]
+
     RUL_CLIP = 125
     max_cycle_train = train_df.groupby('unit_id')['time_cycles'].max().reset_index()
     max_cycle_train.columns = ['unit_id', 'max_cycle']
@@ -197,32 +233,30 @@ def train_and_evaluate_rul(train_df, test_df, rul_true):
     train_merged['rul_raw'] = train_merged['max_cycle'] - train_merged['time_cycles']
     train_merged['rul_clipped'] = train_merged['rul_raw'].clip(upper=RUL_CLIP)
 
-    # Lissage des capteurs (moyenne mobile 5 cycles)
-    train_smoothed = train_merged.groupby('unit_id')[informative_sensors].rolling(5, min_periods=1).mean().reset_index(drop=True)
-    
-    scaler = StandardScaler()
-    X_train = scaler.fit_transform(train_smoothed)
+    # Normalisation par régime opérationnel puis lissage glissant (5 cycles)
+    train_norm, test_norm, n_regimes = _normalize_by_operating_regime(train_df, test_df, informative_sensors)
+    train_norm_df = pd.concat([train_df[['unit_id']], train_norm], axis=1)
+    train_smoothed = train_norm_df.groupby('unit_id')[informative_sensors].rolling(5, min_periods=1).mean().reset_index(drop=True)
+
+    X_train = train_smoothed.values
     y_train = train_merged['rul_clipped'].values
 
-    # Modèle Gradient Boosting performant et interprétable
     model = GradientBoostingRegressor(n_estimators=100, max_depth=3, learning_rate=0.1, random_state=42)
     model.fit(X_train, y_train)
 
-    # Évaluation sur le jeu de test
-    test_smoothed = test_df.groupby('unit_id')[informative_sensors].rolling(5, min_periods=1).mean().reset_index(drop=True)
+    test_norm_df = pd.concat([test_df[['unit_id', 'time_cycles']], test_norm], axis=1)
+    test_smoothed = test_norm_df.groupby('unit_id')[informative_sensors].rolling(5, min_periods=1).mean().reset_index(drop=True)
     test_indexed = test_df[['unit_id', 'time_cycles']].copy()
     test_indexed[informative_sensors] = test_smoothed
 
-    # Prélèvement du dernier cycle pour chaque moteur test
     last_test = test_indexed.groupby('unit_id').last().reset_index()
-    X_test_last = scaler.transform(last_test[informative_sensors])
+    X_test_last = last_test[informative_sensors].values
     y_pred = model.predict(X_test_last).clip(0, RUL_CLIP)
 
     rmse = float(root_mean_squared_error(rul_true, y_pred))
     diff = y_pred - rul_true
     nasa_score = float(np.sum(np.where(diff < 0, np.exp(-diff / 13.0) - 1.0, np.exp(diff / 10.0) - 1.0)))
 
-    # Importance des variables (capteurs)
     feature_importance = [
         {
             'sensor': s,
@@ -234,8 +268,6 @@ def train_and_evaluate_rul(train_df, test_df, rul_true):
     ]
     feature_importance.sort(key=lambda x: x['importance'], reverse=True)
 
-    # Trajectoire de santé Health Index (HI) unifié
-    # On définit l'HI via la combinaison linéaire pondérée par l'importance des capteurs normalisés
     test_results_table = []
     for i in range(len(rul_true)):
         uid = int(last_test.loc[i, 'unit_id'])
@@ -260,19 +292,16 @@ def train_and_evaluate_rul(train_df, test_df, rul_true):
             'status': status
         })
 
-    # Données temporelles fines pour l'animation « Rejouer l'essai » (Moteur test #49 : 303 cycles)
-    replay_uid = 49
+    replay_uid = min(49, int(test_df['unit_id'].max()))
     replay_df = test_indexed[test_indexed['unit_id'] == replay_uid].copy().reset_index(drop=True)
-    X_replay = scaler.transform(replay_df[informative_sensors])
+    replay_raw_df = test_df[test_df['unit_id'] == replay_uid].copy().reset_index(drop=True)
+    X_replay = replay_df[informative_sensors].values
     pred_replay = model.predict(X_replay).clip(0, RUL_CLIP)
-    
-    # Calcul d'un Health Index (HI) qui commence à 1.0 et descend vers 0.0
-    # Approche multivariée standard : distance normalisée au centroïde sain
+
     healthy_baseline = X_train[:500].mean(axis=0)
     dists = np.linalg.norm(X_replay - healthy_baseline, axis=1)
     max_d = np.percentile(dists, 95)
-    hi_curve = np.clip(1.0 - (dists / max_d) * 0.85, 0.05, 1.0)
-    # Lissage exponentiel de l'HI
+    hi_curve = np.clip(1.0 - (dists / (max_d + 1e-6)) * 0.85, 0.05, 1.0)
     hi_smooth = pd.Series(hi_curve).ewm(span=7).mean().values
 
     replay_timeline = {
@@ -281,10 +310,10 @@ def train_and_evaluate_rul(train_df, test_df, rul_true):
         'final_true_rul': int(rul_true[replay_uid - 1]),
         'total_estimated_life': int(replay_df['time_cycles'].max() + rul_true[replay_uid - 1]),
         'cycles': replay_df['time_cycles'].tolist(),
-        't24': [round(float(v), 2) for v in replay_df['s_2']],
-        't50': [round(float(v), 2) for v in replay_df['s_4']],
-        'p30': [round(float(v), 2) for v in replay_df['s_7']],
-        'ps30': [round(float(v), 2) for v in replay_df['s_11']],
+        't24': [round(float(v), 2) for v in replay_raw_df['s_2']],
+        't50': [round(float(v), 2) for v in replay_raw_df['s_4']],
+        'p30': [round(float(v), 2) for v in replay_raw_df['s_7']],
+        'ps30': [round(float(v), 2) for v in replay_raw_df['s_11']],
         'hi': [round(float(v), 3) for v in hi_smooth],
         'pred_rul': [round(float(v), 1) for v in pred_replay],
     }
@@ -292,6 +321,7 @@ def train_and_evaluate_rul(train_df, test_df, rul_true):
     return {
         'rmse': round(rmse, 2),
         'nasa_score': round(nasa_score, 1),
+        'n_regimes': n_regimes,
         'feature_importance': feature_importance,
         'test_results': test_results_table,
         'replay_engine': replay_timeline,
@@ -321,14 +351,15 @@ def simulate_maintenance_strategies(rel_data, rul_data, Cp=10000.0, default_rati
     
     strategy_results = {}
     
-    for ratio in [2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0]:
+    for r_int in range(2, 21):
+        ratio = float(r_int)
         Cc = ratio * Cp
         
         # Corrective
         total_cost_corr = N_fleet * Cc
         pannes_corr = N_fleet
         waste_corr = 0.0
-        cycles_corr = np.sum(ttf_fleet)
+        cycles_corr = float(np.sum(ttf_fleet))
         cost_per_cycle_corr = total_cost_corr / cycles_corr
         
         # Systématique à T*
@@ -336,16 +367,12 @@ def simulate_maintenance_strategies(rel_data, rul_data, Cp=10000.0, default_rati
         pannes_sys = int(np.sum(ttf_fleet < T_curr))
         prev_sys = N_fleet - pannes_sys
         total_cost_sys = pannes_sys * Cc + prev_sys * Cp
-        # Cycles exploités : min(ttf_i, T_curr)
-        cycles_sys = np.sum(np.minimum(ttf_fleet, T_curr))
-        # Potentiel gaspillé : sum(max(0, ttf_i - T_curr))
-        wasted_cycles_sys = np.sum(np.maximum(0, ttf_fleet - T_curr))
+        cycles_sys = float(np.sum(np.minimum(ttf_fleet, T_curr)))
+        wasted_cycles_sys = float(np.sum(np.maximum(0, ttf_fleet - T_curr)))
         wasted_pct_sys = (wasted_cycles_sys / cycles_corr) * 100.0
         cost_per_cycle_sys = total_cost_sys / cycles_sys
         
-        # Prédictive (PHM basé sur RUL)
-        # On inspecte les prédictions test : si y_pred <= SEUIL_RUL_INTERV -> révision programmée réussie !
-        # Si un moteur a un rul_true < 0 sans avoir déclenché d'alerte -> panne en service
+        # Prédictive (PHM basé sur RUL, sans troncature artificielle des moteurs sains)
         pannes_phm = 0
         wasted_cycles_phm = 0.0
         cycles_phm = 0.0
@@ -355,30 +382,29 @@ def simulate_maintenance_strategies(rel_data, rul_data, Cp=10000.0, default_rati
             pred = m['rul_pred']
             true_r = m['rul_true']
             
-            # Déclenchement de l'alerte
             if pred <= SEUIL_RUL_INTERV:
-                # Alerte déclenchée à temps
-                # Marge résiduelle = true_r
+                # Alerte déjà déclenchée au cycle observé -> dépose programmée immédiate
                 cycles_phm += m['cycles_run']
                 wasted_cycles_phm += max(0, true_r)
+            elif true_r <= 5:
+                # Sous-estimation critique en fin de vie -> panne en service
+                pannes_phm += 1
+                cycles_phm += ttf_i
             else:
-                # Si le moteur était très proche de la panne et que la prédiction a sous-estimé l'urgence
-                if true_r <= 5:
-                    pannes_phm += 1
-                    cycles_phm += ttf_i
-                else:
-                    # Moteur encore en vol, révision planifiée ultérieurement
-                    cycles_phm += m['cycles_run']
-                    wasted_cycles_phm += max(0, true_r - 20)
+                # Moteur sain au dernier cycle test : poursuite du vol jusqu'au franchissement du seuil prédictif (~20 cycles avant rupture)
+                margin = min(true_r, 20)
+                cycles_phm += (ttf_i - margin)
+                wasted_cycles_phm += margin
         
         prev_phm = N_fleet - pannes_phm
         total_cost_phm = pannes_phm * Cc + prev_phm * Cp
         wasted_pct_phm = (wasted_cycles_phm / cycles_corr) * 100.0
         cost_per_cycle_phm = total_cost_phm / max(1.0, cycles_phm)
         
-        # Économie de la prédictive par rapport à la systématique
+        # Économies en coût total et en coût par cycle
         gain_vs_sys = round(((total_cost_sys - total_cost_phm) / total_cost_sys) * 100.0, 1)
         gain_vs_corr = round(((total_cost_corr - total_cost_phm) / total_cost_corr) * 100.0, 1)
+        gain_cycle_vs_sys = round(((cost_per_cycle_sys - cost_per_cycle_phm) / cost_per_cycle_sys) * 100.0, 1)
 
         strategy_results[str(ratio)] = {
             'ratio': ratio,
@@ -403,7 +429,8 @@ def simulate_maintenance_strategies(rel_data, rul_data, Cp=10000.0, default_rati
                 'waste_pct': round(wasted_pct_phm, 1),
                 'cost_per_cycle': round(cost_per_cycle_phm, 2),
                 'gain_vs_systematic_pct': gain_vs_sys,
-                'gain_vs_corrective_pct': gain_vs_corr
+                'gain_vs_corrective_pct': gain_vs_corr,
+                'gain_cycle_vs_systematic_pct': gain_cycle_vs_sys
             }
         }
         
@@ -436,50 +463,44 @@ def build_data_quality_report(train_df, test_df, rul_true):
         'active_sensor_names': [SENSOR_METADATA[s]['symbol'] for s in active_sensors],
     }
 
-def get_cmapss_benchmark_summary():
-    """Tableau de synthèse des sous-ensembles FD001 à FD004."""
-    return [
-        {
-            'dataset': 'FD001',
-            'conditions': '1 (Niveau de la mer)',
-            'faults': '1 (Dégradation compresseur HPC)',
-            'train_engines': 100,
-            'test_engines': 100,
-            'train_rows': '20 631',
-            'difficulty': 'Référence académique / Monovariable',
-            'typical_rmse': '18.8 - 22.5'
-        },
-        {
-            'dataset': 'FD002',
-            'conditions': '6 (Multi-régimes altitude/Mach)',
-            'faults': '1 (Dégradation compresseur HPC)',
-            'train_engines': 260,
-            'test_engines': 259,
-            'train_rows': '53 759',
-            'difficulty': 'Élevée (Nécessite normalisation de régime)',
-            'typical_rmse': '28.0 - 32.5'
-        },
-        {
-            'dataset': 'FD003',
-            'conditions': '1 (Niveau de la mer)',
-            'faults': '2 (Dégradation HPC + Soufflante Fan)',
-            'train_engines': 100,
-            'test_engines': 100,
-            'train_rows': '24 720',
-            'difficulty': 'Moyenne (Deux modes de défaillance concurrents)',
-            'typical_rmse': '19.5 - 24.0'
-        },
-        {
-            'dataset': 'FD004',
-            'conditions': '6 (Multi-régimes altitude/Mach)',
-            'faults': '2 (Dégradation HPC + Soufflante Fan)',
-            'train_engines': 249,
-            'test_engines': 248,
-            'train_rows': '61 249',
-            'difficulty': 'Très élevée (Complexité maximale benchmark)',
-            'typical_rmse': '32.0 - 36.5'
-        }
+def get_cmapss_benchmark_summary(data_dir='data/cmapss'):
+    """Évalue réellement les 4 sous-ensembles FD001 à FD004 présents sur disque."""
+    specs = [
+        ('FD001', '1 (Niveau de la mer)', '1 (Dégradation HPC)', 'Monorégime / Référence'),
+        ('FD002', '6 (Multi-régimes altitude/Mach)', '1 (Dégradation HPC)', 'Élevée (K-Means 6 régimes)'),
+        ('FD003', '1 (Niveau de la mer)', '2 (HPC + Soufflante Fan)', 'Moyenne (2 modes concurrents)'),
+        ('FD004', '6 (Multi-régimes altitude/Mach)', '2 (HPC + Soufflante Fan)', 'Très élevée (6 régimes + 2 modes)'),
     ]
+    results = []
+    for ds, cond, fault, diff in specs:
+        tr_p = os.path.join(data_dir, f'train_{ds}.txt')
+        te_p = os.path.join(data_dir, f'test_{ds}.txt')
+        ru_p = os.path.join(data_dir, f'RUL_{ds}.txt')
+        if os.path.exists(tr_p) and os.path.exists(te_p) and os.path.exists(ru_p):
+            tr_df, te_df, ru_s = load_data(tr_p, te_p, ru_p)
+            ev = train_and_evaluate_rul(tr_df, te_df, ru_s)
+            results.append({
+                'dataset': ds,
+                'conditions': cond,
+                'faults': fault,
+                'train_engines': int(tr_df['unit_id'].nunique()),
+                'test_engines': int(te_df['unit_id'].nunique()),
+                'train_rows': f"{len(tr_df):,}".replace(',', ' '),
+                'difficulty': diff,
+                'typical_rmse': f"{ev['rmse']} cycles (Score NASA: {ev['nasa_score']:,.0f})".replace(',', ' ')
+            })
+        else:
+            results.append({
+                'dataset': ds,
+                'conditions': cond,
+                'faults': fault,
+                'train_engines': '-',
+                'test_engines': '-',
+                'train_rows': '-',
+                'difficulty': diff,
+                'typical_rmse': 'Fichiers absents'
+            })
+    return results
 
 def generate_svg_cutaway():
     """Génère le schéma vectoriel interactif SVG du turboréacteur CFM56 avec capteurs."""
@@ -1231,7 +1252,7 @@ def generate_html(data_quality, rel_data, rul_data, strat_data, output_file):
           <span>1. Synthèse Décisionnelle</span>
           <span>📊</span>
         </div>
-        <div class="nav-item-kpi">Gain CBM : -38.2% de coûts | 0 panne</div>
+        <div class="nav-item-kpi">Gain CBM : -{strat_data['5.0']['predictive']['gain_vs_corrective_pct']}% vs Correctif | {strat_data['5.0']['predictive']['pannes']} panne</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-donnees')" id="nav-tab-donnees">
@@ -1894,7 +1915,7 @@ def generate_html(data_quality, rel_data, rul_data, strat_data, output_file):
           <div class="kpi-card" style="border-color: #10b981;">
             <div class="kpi-label" style="color: #10b981;">Coût Global Flotte Prédictif (CBM)</div>
             <div class="kpi-value" id="cost-cbm-kpi" style="color: #10b981;">{strat_data['5.0']['predictive']['cost']:,} €</div>
-            <div class="kpi-subtext" style="color: #10b981;">0 panne & 4.2% de marge seulement</div>
+            <div class="kpi-subtext" id="cbm-subtext" style="color: #10b981;">{strat_data['5.0']['predictive']['pannes']} panne(s) &amp; {strat_data['5.0']['predictive']['waste_pct']}% de marge résiduelle</div>
           </div>
         </div>
       </div>
@@ -2202,11 +2223,13 @@ function updateCostRatio(ratioVal) {{
   const data = PAYLOAD.strat[r] || PAYLOAD.strat['5.0'];
   document.getElementById('ratio-val').textContent = `${{r}} ×`;
   document.getElementById('tstar-label').textContent = `${{data.T_star}} cycles`;
-  document.getElementById('cbm-gain-label').textContent = `-${{data.predictive.gain_vs_systematic_pct}}%`;
+  document.getElementById('cbm-gain-label').textContent = `-${{data.predictive.gain_cycle_vs_systematic_pct}}% / cycle (-${{data.predictive.gain_vs_corrective_pct}}% vs correctif)`;
   
   document.getElementById('cost-corr-kpi').textContent = `${{data.corrective.cost.toLocaleString('fr-FR')}} €`;
   document.getElementById('cost-sys-kpi').textContent = `${{data.systematic.cost.toLocaleString('fr-FR')}} €`;
   document.getElementById('cost-cbm-kpi').textContent = `${{data.predictive.cost.toLocaleString('fr-FR')}} €`;
+  const sub = document.getElementById('cbm-subtext');
+  if (sub) sub.textContent = `${{data.predictive.pannes}} panne(s) & ${{data.predictive.waste_pct}}% de marge résiduelle`;
 
   // Mise à jour du diagramme en barres
   Plotly.restyle('plot-strategies-cost', {{
