@@ -66,9 +66,9 @@ Ce document organise l'évolution du projet **4H2M — Maintenance Industrielle 
 
 | ID | Tâche | Description | Fichiers concernés | Dépendances | Résultat attendu | Critères de validation | Statut |
 |---|---|---|---|---|---|---|---|
-| **L4.1** | Suite de tests Python (`pytest`) | Tester formules cinématiques, calcul TRS/TRG, bilans ISO 50001, MLE Weibull, `simulate_maintenance_strategies` et validité JSON des HTML générés | `tests/python/test_cas1.py`..`test_cas4.py`, `requirements-dev.txt` | L1.1–L2.3 | Couverture unitaire complète des modèles analytiques Python | `pytest` passe à 100 % avec assertions déterministes | `à faire` |
-| **L4.2** | Suite de tests React/TS (`Vitest` + RTL) | Extraire la logique mathématique pure dans `src/utils/` et la tester avec `Vitest`, tester les 8 calculateurs et la recherche globale | `vitest.config.ts`, `src/utils/*`, `src/**/*.test.tsx`, `package.json` | L3.1 | Tests unitaires et composants rapides exécutables en CI | `npm run test` passe à 100 % | `à faire` |
-| **L4.3** | Tests E2E (`Playwright`) | Tester toutes les routes, le changement de thème synchronisé avec les iframes, la recherche, le mobile drawer et l'ouverture `file://` du livrable | `playwright.config.ts`, `tests/e2e/*.spec.ts` | L3.2, L4.2 | Non-régression automatisée desktop (1440×900) et mobile (390×844) | 0 erreur console, 100 % des graphes Plotly/Recharts rendus | `à faire` |
+| **L4.1** | Suite de tests Python (`pytest`) | Tester formules cinématiques, calcul TRS/TRG, bilans ISO 50001, MLE Weibull, `simulate_maintenance_strategies` et validité JSON des HTML générés | `tests/python/test_cas1.py`..`test_cas4.py`, `requirements-dev.txt` | L1.1–L2.3 | Couverture unitaire complète des modèles analytiques Python | `pytest` passe à 100 % avec assertions déterministes | `terminé` |
+| **L4.2** | Suite de tests React/TS (`Vitest` + RTL) | Extraire la logique mathématique pure dans `src/utils/` et la tester avec `Vitest`, tester les 8 calculateurs et la recherche globale | `vitest.config.ts`, `src/utils/*`, `src/**/*.test.tsx`, `package.json` | L3.1 | Tests unitaires et composants rapides exécutables en CI | `npm run test` passe à 100 % | `terminé` |
+| **L4.3** | Tests E2E (`Playwright`) | Tester toutes les routes, le changement de thème synchronisé avec les iframes, la recherche, le mobile drawer et l'ouverture `file://` du livrable | `playwright.config.ts`, `tests/e2e/*.spec.ts` | L3.2, L4.2 | Non-régression automatisée desktop (1440×900) et mobile (390×844) | 0 erreur console, 100 % des graphes Plotly/Recharts rendus | `terminé` |
 
 ---
 
@@ -76,7 +76,7 @@ Ce document organise l'évolution du projet **4H2M — Maintenance Industrielle 
 
 | ID | Tâche | Description | Fichiers concernés | Dépendances | Résultat attendu | Critères de validation | Statut |
 |---|---|---|---|---|---|---|---|
-| **L5.1** | Source unique de vérité (`artifacts/cases_summary.json`) | Faire exporter par Python un JSON maître consommé par React (`src/data/caseStudies.ts`) et par `livrable_etudes_de_cas` | `cas1..4_generer.py`, `src/data/caseStudies.ts`, `scripts/sync_all.py` | L2.3, L4.1 | Zéro divergence possible entre chiffres Python, fiches React et livrable | Script `python scripts/sync_all.py` régénère HTML + JSON + livrable sans écart | `à faire` |
+| **L5.1** | Source unique de vérité (`artifacts/cases_summary.json`) | Faire exporter par Python un JSON maître consommé par React (`src/data/caseStudies.ts`) et par `livrable_etudes_de_cas` | `cas1..4_generer.py`, `src/data/caseStudies.ts`, `scripts/sync_all.py` | L2.3, L4.1 | Zéro divergence possible entre chiffres Python, fiches React et livrable | Script `python scripts/sync_all.py` régénère HTML + JSON + livrable sans écart | `terminé` |
 
 ---
 

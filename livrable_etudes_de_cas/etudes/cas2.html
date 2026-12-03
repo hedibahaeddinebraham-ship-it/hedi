@@ -3875,7 +3875,7 @@ return Plotly;
 
       <button class="nav-item" onclick="showTab('tab-synthese')" id="nav-tab-synthese">
         <div style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;"><span>1. Synthèse Décisionnelle</span><span>📊</span></div>
-        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">TRS = 58.4% → Cible 82.9% (+78 k€)</div>
+        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">TRS = 63.47% → Cible 82.9% (+19.4 pts)</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-oee')" id="nav-tab-oee">
@@ -3903,6 +3903,12 @@ return Plotly;
         <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">SMED, 5S & Maintenance Autonome</div>
       </button>
     </nav>
+
+    <div style="padding: 12px 14px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 8px;">Outils Interactifs</div>
+    <div style="display: grid; gap: 8px; padding: 0 4px;">
+      <button class="btn" style="justify-content: flex-start; font-size: 12px;" onclick="openCalculator('trs')">🧮 Calculateur TRS / TRG</button>
+      <button class="btn" style="justify-content: flex-start; font-size: 12px;" onclick="openCalculator('pertes')">⚡ Impact Gains SMED / Micro-arrêts</button>
+    </div>
   </aside>
 
   <main class="main-content" id="main-content">
@@ -3937,7 +3943,7 @@ return Plotly;
 
         <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 18px;">
           Ligne automatisée d'ensachage et de fardelage sous pression commerciale. 
-          Avec un <strong>TRS initial de 58.4%</strong>, la ligne subit des micro-arrêts masqués, des temps de changement de format excessifs et des pannes récurrentes sur l'encartonneuse.
+          Avec un <strong>TRS officiel initial de 63.47%</strong> sur 460 h requises (soit un <strong>TRG de 58.39%</strong> sur 500 h d'ouverture), la ligne subit des micro-arrêts masqués, des temps de changement de format excessifs et des pannes récurrentes sur l'encartonneuse.
         </p>
 
         <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; margin: 20px 0;">
@@ -4049,9 +4055,9 @@ return Plotly;
   <rect x="293" y="165" width="69" height="32" rx="4" fill="#f59e0b" opacity="0.8"/>
   <text x="296" y="185" fill="#ffffff" font-size="8">Micro-arrêts (81.4h)</text>
 
-  <!-- Temps Utile : 291.9 h (Qualité = 97.8% -> TRS = 58.4%) -->
+  <!-- Temps Utile : 291.9 h (Qualité = 97.8% -> TRS = 63.47%, TRG = 58.39%) -->
   <rect x="40" y="210" width="247" height="35" rx="4" fill="#10b981" stroke="#34d399" stroke-width="2"/>
-  <text x="50" y="232" fill="#ffffff" font-size="11" font-weight="black">Temps Utile (Q = 97.8%) → TRS = 58.4%</text>
+  <text x="50" y="232" fill="#ffffff" font-size="10.5" font-weight="black">Temps Utile (Q = 97.8%) → TRS = 63.47% | TRG = 58.39%</text>
   <rect x="287" y="210" width="6" height="35" fill="#ef4444"/>
 </svg>
 
@@ -4112,9 +4118,9 @@ return Plotly;
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">TRS Réel Initial</div>
+            <div class="kpi-label">TRS Réel Initial (460 h requises)</div>
             <div class="kpi-value text-amber-400">63.47 <span style="font-size: 13px; color: var(--accent-cyan);">%</span></div>
-            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Standard World Class > 85%</div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">TRG (500 h ouverture) : 58.39% • Cible World Class &gt; 85%</div>
           </div>
 
           <div class="kpi-card">
@@ -4155,12 +4161,38 @@ return Plotly;
           <div class="control-group">
             <div style="display: flex; justify-content: space-between;">
               <label style="font-size: 12px; font-weight: bold;">Réduction des Micro-arrêts (Performance) : <span id="perf-sim-label" class="font-mono text-cyan-400">0%</span></label>
-              <span id="trs-sim-val" class="font-mono text-emerald-400 font-bold" style="font-size: 13px;">TRS simulé : 58.4%</span>
+              <span id="trs-sim-val" class="font-mono text-emerald-400 font-bold" style="font-size: 13px;">TRS simulé : 63.47%</span>
             </div>
             <input type="range" id="sim-slider" min="0" max="60" value="0" step="5" oninput="updateTrsSimulation(this.value)">
           </div>
           <div style="font-size: 12px; min-width: 220px;">
             Gain mensuel estimé : <strong id="sim-gain-eur" class="font-mono text-emerald-400">0 €</strong>
+          </div>
+        </div>
+
+        <!-- MODULE REJOUER : SUIVI JOURNALIER 30 JOURS -->
+        <div class="card" style="margin-top: 20px; border-color: rgba(99, 102, 241, 0.35);">
+          <div class="card-header">
+            <div style="font-size: 15px; font-weight: 800;"><span>⏱️</span> Module « Rejouer » : Suivi Journalier TRS sur 30 Jours</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary" id="btn-replay-oee" onclick="togglePlayOee()">▶ Rejouer</button>
+              <button class="btn" onclick="stepReplayOee(-1)">◀ -1 j</button>
+              <button class="btn" onclick="stepReplayOee(1)">+1 j ▶</button>
+              <button class="btn" onclick="resetReplayOee()">↺ Réinitialiser</button>
+            </div>
+          </div>
+          <div class="control-panel" style="margin-top: 0;">
+            <div class="control-group">
+              <div style="display: flex; justify-content: space-between;">
+                <label style="font-size: 12px; font-weight: bold;">Jour d'exploitation : <span id="replay-oee-day" class="font-mono text-cyan-400">1</span> / 30</label>
+                <span id="replay-oee-trs" class="font-mono text-emerald-400 font-bold" style="font-size: 12px;">TRS = 63.47%</span>
+              </div>
+              <input type="range" id="replay-oee-slider" min="1" max="30" value="1" oninput="setReplayOeeDay(parseInt(this.value))">
+            </div>
+            <div style="font-size: 12px; min-width: 250px; line-height: 1.7;">
+              <div>D : <strong id="replay-oee-d" class="font-mono">--</strong> | P : <strong id="replay-oee-p" class="font-mono">--</strong> | Q : <strong id="replay-oee-q" class="font-mono">--</strong></div>
+              <div>État poste : <strong id="replay-oee-status" class="font-mono text-amber-400">Observation baseline</strong></div>
+            </div>
           </div>
         </div>
       </div>
@@ -4501,7 +4533,7 @@ return Plotly;
 </div>
 
 <script>
-const PAYLOAD = {"oee": {"temps_ouverture_h": 500.0, "temps_requis_min": 27600.0, "temps_fonctionnement_min": 22800.0, "temps_net_min": 17916.7, "temps_utile_min": 17516.7, "disponibilite_pct": 82.61, "performance_pct": 78.58, "qualite_pct": 97.77, "trs_global_pct": 63.47, "trs_cible_pct": 82.9, "gain_trs_pts": 19.4, "gain_financier_mensuel_eur": 78000, "qte_totale": 2150000, "rebuts": 48000, "qte_bonne": 2102000, "six_big_losses": {"Pannes mécaniques/élec": 2520.0, "Changements de format (SMED)": 2280.0, "Micro-arrêts masqués (< 3 min)": 3174.0, "Ralentissements de cadence": 1709.0, "Défauts de démarrage": 120.0, "Rebuts de production": 400.0}}, "pareto": [{"cause": "Blocage vireur de caisses", "machine": "Encartonneuse", "heures": 14.8, "arrets": 18, "resp": "Mécanique", "pct": 35.2, "pct_cumul": 35.2}, {"cause": "Encrassement cellules optiques", "machine": "Ensacheuse", "heures": 10.2, "arrets": 24, "resp": "Opérateur / Poussière", "pct": 24.3, "pct_cumul": 59.5}, {"cause": "Rupture courroies crantées", "machine": "Fardeleuse", "heures": 7.2, "arrets": 6, "resp": "Maintenance / Usure", "pct": 17.1, "pct_cumul": 76.7}, {"cause": "Désynchronisation pousseur pneumatique", "machine": "Palettiseur", "heures": 3.6, "arrets": 5, "resp": "Automatisme / Vérin", "pct": 8.6, "pct_cumul": 85.2}, {"cause": "Bourrage trémie peseuse associative", "machine": "Peseuse", "heures": 2.4, "arrets": 7, "resp": "Produit collant", "pct": 5.7, "pct_cumul": 91.0}, {"cause": "Défaut thermo-scellage mâchoires", "machine": "Ensacheuse", "heures": 1.6, "arrets": 4, "resp": "Thermorégulation", "pct": 3.8, "pct_cumul": 94.8}, {"cause": "Attente matière première amont", "machine": "Ligne globale", "heures": 0.8, "arrets": 3, "resp": "Logistique interne", "pct": 1.9, "pct_cumul": 96.7}, {"cause": "Déchirure film étirable bobine", "machine": "Fardeleuse", "heures": 0.6, "arrets": 5, "resp": "Qualité consommable", "pct": 1.4, "pct_cumul": 98.1}, {"cause": "Dépassement pesée dynamique (hors tolérance)", "machine": "Peseuse", "heures": 0.4, "arrets": 4, "resp": "Vibrations sol", "pct": 1.0, "pct_cumul": 99.0}, {"cause": "Décalage étiquetteuse code-barres", "machine": "Encartonneuse", "heures": 0.4, "arrets": 3, "resp": "Cellule lecture", "pct": 1.0, "pct_cumul": 100.0}], "amdec": [{"element": "Pousseur pneumatique (Palettiseur)", "mode_defaillance": "Grippage en fin de course sous cadence", "cause": "Absence de lubrification sur tige de vérin (Micro-brouillard)", "effet": "Blocage total de ligne, accumulation caisses amont", "G": 4, "O": 3, "D": 3, "IPR": 36, "action": "Installation graisseur autonome et capteur fin de course inductif", "G_new": 2, "O_new": 1, "D_new": 1, "IPR_new": 2}, {"element": "Mâchoires de scellage (Ensacheuse)", "mode_defaillance": "Température hétérogène le long du couteau", "cause": "Résistance chauffante cartouche fatiguée / encrassée", "effet": "Sachets non étanches, fuite sous atmosphère modifiée", "G": 4, "O": 4, "D": 3, "IPR": 48, "action": "Pyromètre infrarouge continu et régulation PID asservie", "G_new": 3, "O_new": 1, "D_new": 1, "IPR_new": 3}, {"element": "Vireur de caisses (Encartonneuse)", "mode_defaillance": "Arc-boutement mécanique lors du pivotement", "cause": "Jeu excessif dans la chaîne de transmission et guides usés", "effet": "14.8 h d’arrêt mensuel (Cause Pareto n°1)", "G": 4, "O": 5, "D": 3, "IPR": 60, "action": "Guidage à billes étanche et standardisation SMED par détrompeurs", "G_new": 2, "O_new": 1, "D_new": 1, "IPR_new": 2}, {"element": "Cellules photoélectriques (Ensacheuse)", "mode_defaillance": "Occultation optique permanente", "cause": "Dépôt de poussières de farine / fécule", "effet": "24 micro-arrêts mensuels non tracés en saisie manuelle", "G": 2, "O": 5, "D": 4, "IPR": 40, "action": "Buse de soufflage d’air continu (nettoyage dynamique)", "G_new": 1, "O_new": 1, "D_new": 1, "IPR_new": 1}, {"element": "Courroies crantées (Fardeleuse)", "mode_defaillance": "Cisaillement soudain des dents sous à-coup", "cause": "Tensionnement au jugé sans fréquencemètre", "effet": "Arrêt de 2 heures pour démontage carter et recalage", "G": 3, "O": 3, "D": 3, "IPR": 27, "action": "Standard de tension acoustique (Hertz) et contrôle bimestriel", "G_new": 2, "O_new": 1, "D_new": 1, "IPR_new": 2}], "rel": {"machines": [{"machine": "Ensacheuse", "mtbf_h": 18.5, "mttr_h": 0.65, "mttr_min": 39.0, "pannes_mensuelles": 25, "disponibilite_intrinseque": 96.61, "weibull_beta": 1.65, "weibull_eta": 21.2}, {"machine": "Peseuse associative", "mtbf_h": 42.0, "mttr_h": 0.45, "mttr_min": 27.0, "pannes_mensuelles": 11, "disponibilite_intrinseque": 98.94, "weibull_beta": 1.15, "weibull_eta": 45.0}, {"machine": "Fardeleuse", "mtbf_h": 32.0, "mttr_h": 0.72, "mttr_min": 43.0, "pannes_mensuelles": 14, "disponibilite_intrinseque": 97.8, "weibull_beta": 2.1, "weibull_eta": 36.5}, {"machine": "Encartonneuse", "mtbf_h": 15.2, "mttr_h": 0.95, "mttr_min": 57.0, "pannes_mensuelles": 30, "disponibilite_intrinseque": 94.12, "weibull_beta": 2.45, "weibull_eta": 17.1}, {"machine": "Palettiseur", "mtbf_h": 55.0, "mttr_h": 0.7, "mttr_min": 42.0, "pannes_mensuelles": 8, "disponibilite_intrinseque": 98.74, "weibull_beta": 1.85, "weibull_eta": 62.0}], "encartonneuse_tbf": [12.6, 26.8, 19.1, 16.5, 8.3, 8.3, 5.4, 22.7, 16.5, 18.6, 3.5, 28.5, 21.7, 9.5, 8.9, 8.9, 11.3, 15.2, 13.6, 11.1, 16.7, 7.9, 11.1, 12.4, 14.0, 20.4, 9.3, 15.0, 16.4, 4.9], "weibull_encartonneuse": {"beta": 2.43, "eta": 15.6, "mttf": 13.9, "b10": 6.2}, "curves": {"t": [0.5, 0.8, 1.2, 1.5, 1.9, 2.2, 2.6, 2.9, 3.3, 3.6, 4.0, 4.3, 4.7, 5.0, 5.4, 5.7, 6.1, 6.4, 6.8, 7.1, 7.5, 7.8, 8.2, 8.5, 8.9, 9.2, 9.6, 9.9, 10.3, 10.6, 11.0, 11.3, 11.7, 12.0, 12.3, 12.7, 13.0, 13.4, 13.7, 14.1, 14.4, 14.8, 15.1, 15.5, 15.8, 16.2, 16.5, 16.9, 17.2, 17.6, 17.9, 18.3, 18.6, 19.0, 19.3, 19.7, 20.0, 20.4, 20.7, 21.1, 21.4, 21.8, 22.1, 22.5, 22.8, 23.2, 23.5, 23.8, 24.2, 24.5, 24.9, 25.2, 25.6, 25.9, 26.3, 26.6, 27.0, 27.3, 27.7, 28.0, 28.4, 28.7, 29.1, 29.4, 29.8, 30.1, 30.5, 30.8, 31.2, 31.5, 31.9, 32.2, 32.6, 32.9, 33.3, 33.6, 34.0, 34.3, 34.7, 35.0], "R": [0.9998, 0.9992, 0.9981, 0.9964, 0.9941, 0.9911, 0.9874, 0.9829, 0.9776, 0.9714, 0.9645, 0.9566, 0.9479, 0.9383, 0.9278, 0.9164, 0.9041, 0.891, 0.877, 0.8622, 0.8467, 0.8303, 0.8133, 0.7955, 0.7771, 0.7581, 0.7386, 0.7185, 0.698, 0.6771, 0.6559, 0.6344, 0.6127, 0.5908, 0.5689, 0.5469, 0.5249, 0.503, 0.4812, 0.4597, 0.4383, 0.4173, 0.3966, 0.3763, 0.3564, 0.337, 0.3181, 0.2997, 0.2819, 0.2647, 0.248, 0.232, 0.2167, 0.2019, 0.1878, 0.1744, 0.1616, 0.1495, 0.138, 0.1272, 0.1169, 0.1073, 0.0983, 0.0899, 0.082, 0.0746, 0.0678, 0.0615, 0.0556, 0.0502, 0.0453, 0.0407, 0.0365, 0.0327, 0.0292, 0.026, 0.0232, 0.0206, 0.0182, 0.0161, 0.0142, 0.0125, 0.011, 0.0096, 0.0084, 0.0073, 0.0064, 0.0055, 0.0048, 0.0041, 0.0036, 0.0031, 0.0026, 0.0023, 0.0019, 0.0016, 0.0014, 0.0012, 0.001, 0.0008]}}};
+const PAYLOAD = {"oee": {"temps_ouverture_h": 500.0, "temps_requis_h": 460.0, "temps_fonctionnement_h": 380.0, "temps_requis_min": 27600.0, "temps_fonctionnement_min": 22800.0, "temps_net_min": 17916.7, "temps_utile_min": 17516.7, "disponibilite_pct": 82.61, "performance_pct": 78.58, "qualite_pct": 97.77, "trs_global_pct": 63.47, "trg_global_pct": 58.39, "trs_cible_pct": 82.9, "gain_trs_pts": 19.4, "gain_financier_mensuel_eur": 78000, "qte_totale": 2150000, "rebuts": 48000, "qte_bonne": 2102000, "six_big_losses": {"Pannes mécaniques/élec": 2520.0, "Changements de format (SMED)": 2280.0, "Micro-arrêts masqués (< 3 min)": 3174.0, "Ralentissements de cadence": 1709.0, "Défauts de démarrage": 120.0, "Rebuts de production": 280.0}}, "pareto": [{"cause": "Blocage vireur de caisses", "machine": "Encartonneuse", "heures": 14.8, "arrets": 18, "resp": "Mécanique", "pct": 35.2, "pct_cumul": 35.2}, {"cause": "Encrassement cellules optiques", "machine": "Ensacheuse", "heures": 10.2, "arrets": 24, "resp": "Opérateur / Poussière", "pct": 24.3, "pct_cumul": 59.5}, {"cause": "Rupture courroies crantées", "machine": "Fardeleuse", "heures": 7.2, "arrets": 6, "resp": "Maintenance / Usure", "pct": 17.1, "pct_cumul": 76.7}, {"cause": "Désynchronisation pousseur pneumatique", "machine": "Palettiseur", "heures": 3.6, "arrets": 5, "resp": "Automatisme / Vérin", "pct": 8.6, "pct_cumul": 85.2}, {"cause": "Bourrage trémie peseuse associative", "machine": "Peseuse", "heures": 2.4, "arrets": 7, "resp": "Produit collant", "pct": 5.7, "pct_cumul": 91.0}, {"cause": "Défaut thermo-scellage mâchoires", "machine": "Ensacheuse", "heures": 1.6, "arrets": 4, "resp": "Thermorégulation", "pct": 3.8, "pct_cumul": 94.8}, {"cause": "Attente matière première amont", "machine": "Ligne globale", "heures": 0.8, "arrets": 3, "resp": "Logistique interne", "pct": 1.9, "pct_cumul": 96.7}, {"cause": "Déchirure film étirable bobine", "machine": "Fardeleuse", "heures": 0.6, "arrets": 5, "resp": "Qualité consommable", "pct": 1.4, "pct_cumul": 98.1}, {"cause": "Dépassement pesée dynamique (hors tolérance)", "machine": "Peseuse", "heures": 0.4, "arrets": 4, "resp": "Vibrations sol", "pct": 1.0, "pct_cumul": 99.0}, {"cause": "Décalage étiquetteuse code-barres", "machine": "Encartonneuse", "heures": 0.4, "arrets": 3, "resp": "Cellule lecture", "pct": 1.0, "pct_cumul": 100.0}], "amdec": [{"element": "Pousseur pneumatique (Palettiseur)", "mode_defaillance": "Grippage en fin de course sous cadence", "cause": "Absence de lubrification sur tige de vérin (Micro-brouillard)", "effet": "Blocage total de ligne, accumulation caisses amont", "G": 4, "O": 3, "D": 3, "IPR": 36, "action": "Installation graisseur autonome et capteur fin de course inductif", "G_new": 2, "O_new": 1, "D_new": 1, "IPR_new": 2}, {"element": "Mâchoires de scellage (Ensacheuse)", "mode_defaillance": "Température hétérogène le long du couteau", "cause": "Résistance chauffante cartouche fatiguée / encrassée", "effet": "Sachets non étanches, fuite sous atmosphère modifiée", "G": 4, "O": 4, "D": 3, "IPR": 48, "action": "Pyromètre infrarouge continu et régulation PID asservie", "G_new": 3, "O_new": 1, "D_new": 1, "IPR_new": 3}, {"element": "Vireur de caisses (Encartonneuse)", "mode_defaillance": "Arc-boutement mécanique lors du pivotement", "cause": "Jeu excessif dans la chaîne de transmission et guides usés", "effet": "14.8 h d’arrêt mensuel (Cause Pareto n°1)", "G": 4, "O": 5, "D": 3, "IPR": 60, "action": "Guidage à billes étanche et standardisation SMED par détrompeurs", "G_new": 2, "O_new": 1, "D_new": 1, "IPR_new": 2}, {"element": "Cellules photoélectriques (Ensacheuse)", "mode_defaillance": "Occultation optique permanente", "cause": "Dépôt de poussières de farine / fécule", "effet": "24 micro-arrêts mensuels non tracés en saisie manuelle", "G": 2, "O": 5, "D": 4, "IPR": 40, "action": "Buse de soufflage d’air continu (nettoyage dynamique)", "G_new": 1, "O_new": 1, "D_new": 1, "IPR_new": 1}, {"element": "Courroies crantées (Fardeleuse)", "mode_defaillance": "Cisaillement soudain des dents sous à-coup", "cause": "Tensionnement au jugé sans fréquencemètre", "effet": "Arrêt de 2 heures pour démontage carter et recalage", "G": 3, "O": 3, "D": 3, "IPR": 27, "action": "Standard de tension acoustique (Hertz) et contrôle bimestriel", "G_new": 2, "O_new": 1, "D_new": 1, "IPR_new": 2}], "rel": {"machines": [{"machine": "Ensacheuse", "mtbf_h": 18.5, "mttr_h": 0.65, "mttr_min": 39.0, "pannes_mensuelles": 25, "disponibilite_intrinseque": 96.61, "weibull_beta": 1.65, "weibull_eta": 21.2}, {"machine": "Peseuse associative", "mtbf_h": 42.0, "mttr_h": 0.45, "mttr_min": 27.0, "pannes_mensuelles": 11, "disponibilite_intrinseque": 98.94, "weibull_beta": 1.15, "weibull_eta": 45.0}, {"machine": "Fardeleuse", "mtbf_h": 32.0, "mttr_h": 0.72, "mttr_min": 43.0, "pannes_mensuelles": 14, "disponibilite_intrinseque": 97.8, "weibull_beta": 2.1, "weibull_eta": 36.5}, {"machine": "Encartonneuse", "mtbf_h": 15.2, "mttr_h": 0.95, "mttr_min": 57.0, "pannes_mensuelles": 30, "disponibilite_intrinseque": 94.12, "weibull_beta": 2.45, "weibull_eta": 17.1}, {"machine": "Palettiseur", "mtbf_h": 55.0, "mttr_h": 0.7, "mttr_min": 42.0, "pannes_mensuelles": 8, "disponibilite_intrinseque": 98.74, "weibull_beta": 1.85, "weibull_eta": 62.0}], "encartonneuse_tbf": [12.6, 26.8, 19.1, 16.5, 8.3, 8.3, 5.4, 22.7, 16.5, 18.6, 3.5, 28.5, 21.7, 9.5, 8.9, 8.9, 11.3, 15.2, 13.6, 11.1, 16.7, 7.9, 11.1, 12.4, 14.0, 20.4, 9.3, 15.0, 16.4, 4.9], "weibull_encartonneuse": {"beta": 2.43, "eta": 15.6, "mttf": 13.9, "b10": 6.2}, "curves": {"t": [0.5, 0.8, 1.2, 1.5, 1.9, 2.2, 2.6, 2.9, 3.3, 3.6, 4.0, 4.3, 4.7, 5.0, 5.4, 5.7, 6.1, 6.4, 6.8, 7.1, 7.5, 7.8, 8.2, 8.5, 8.9, 9.2, 9.6, 9.9, 10.3, 10.6, 11.0, 11.3, 11.7, 12.0, 12.3, 12.7, 13.0, 13.4, 13.7, 14.1, 14.4, 14.8, 15.1, 15.5, 15.8, 16.2, 16.5, 16.9, 17.2, 17.6, 17.9, 18.3, 18.6, 19.0, 19.3, 19.7, 20.0, 20.4, 20.7, 21.1, 21.4, 21.8, 22.1, 22.5, 22.8, 23.2, 23.5, 23.8, 24.2, 24.5, 24.9, 25.2, 25.6, 25.9, 26.3, 26.6, 27.0, 27.3, 27.7, 28.0, 28.4, 28.7, 29.1, 29.4, 29.8, 30.1, 30.5, 30.8, 31.2, 31.5, 31.9, 32.2, 32.6, 32.9, 33.3, 33.6, 34.0, 34.3, 34.7, 35.0], "R": [0.9998, 0.9992, 0.9981, 0.9964, 0.9941, 0.9911, 0.9874, 0.9829, 0.9776, 0.9714, 0.9645, 0.9566, 0.9479, 0.9383, 0.9278, 0.9164, 0.9041, 0.891, 0.877, 0.8622, 0.8467, 0.8303, 0.8133, 0.7955, 0.7771, 0.7581, 0.7386, 0.7185, 0.698, 0.6771, 0.6559, 0.6344, 0.6127, 0.5908, 0.5689, 0.5469, 0.5249, 0.503, 0.4812, 0.4597, 0.4383, 0.4173, 0.3966, 0.3763, 0.3564, 0.337, 0.3181, 0.2997, 0.2819, 0.2647, 0.248, 0.232, 0.2167, 0.2019, 0.1878, 0.1744, 0.1616, 0.1495, 0.138, 0.1272, 0.1169, 0.1073, 0.0983, 0.0899, 0.082, 0.0746, 0.0678, 0.0615, 0.0556, 0.0502, 0.0453, 0.0407, 0.0365, 0.0327, 0.0292, 0.026, 0.0232, 0.0206, 0.0182, 0.0161, 0.0142, 0.0125, 0.011, 0.0096, 0.0084, 0.0073, 0.0064, 0.0055, 0.0048, 0.0041, 0.0036, 0.0031, 0.0026, 0.0023, 0.0019, 0.0016, 0.0014, 0.0012, 0.001, 0.0008]}}};
 
 const TAB_IDS = [
   'tab-presentation',
@@ -4797,6 +4829,128 @@ function initPlotlyCharts() {
     yaxis2: { title: 'MTTR (minutes)', overlaying: 'y', side: 'right' }
   }), { responsive: true, displaylogo: false });
 }
+</script>
+
+<!-- MODAL MINI-CALCULATEURS -->
+<div id="calc-modal" onclick="closeModalOnOutside(event)" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:200; align-items:center; justify-content:center; padding:16px;">
+  <div class="card" style="max-width:480px; width:100%; margin:0;">
+    <div class="card-header">
+      <div id="calc-modal-title" style="font-size:15px; font-weight:800;">🧮 Mini-Calculateur TRS / TRG</div>
+      <button class="btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="calc-modal-body" style="font-size:13px;"></div>
+  </div>
+</div>
+
+<script>
+let replayOeeTimer = null;
+let replayOeePlaying = false;
+
+function setReplayOeeDay(day) {
+  day = Math.max(1, Math.min(30, day));
+  document.getElementById('replay-oee-slider').value = day;
+  document.getElementById('replay-oee-day').textContent = day;
+  const baseD = PAYLOAD.oee.dispo_pct / 100.0;
+  const baseP = PAYLOAD.oee.perf_pct / 100.0;
+  const baseQ = PAYLOAD.oee.qualite_pct / 100.0;
+  const osc = Math.sin(day * 0.55) * 0.025;
+  const trend = day > 20 ? (day - 20) * 0.008 : 0.0;
+  const d = Math.min(0.96, Math.max(0.65, baseD + osc + trend * 0.5));
+  const p = Math.min(0.95, Math.max(0.65, baseP - osc * 0.6 + trend));
+  const q = Math.min(0.995, Math.max(0.94, baseQ + trend * 0.15));
+  const trs = (d * p * q * 100).toFixed(2);
+  document.getElementById('replay-oee-d').textContent = (d * 100).toFixed(1) + '%';
+  document.getElementById('replay-oee-p').textContent = (p * 100).toFixed(1) + '%';
+  document.getElementById('replay-oee-q').textContent = (q * 100).toFixed(1) + '%';
+  document.getElementById('replay-oee-trs').textContent = 'TRS = ' + trs + '%';
+  const st = document.getElementById('replay-oee-status');
+  if (day <= 10) { st.textContent = 'Baseline — Micro-arrêts fréquents'; st.style.color = '#ef4444'; }
+  else if (day <= 20) { st.textContent = 'Chantier SMED & 5S en cours'; st.style.color = '#f59e0b'; }
+  else { st.textContent = 'Stabilisation vers cible 82.9%'; st.style.color = '#10b981'; }
+}
+
+function togglePlayOee() {
+  const btn = document.getElementById('btn-replay-oee');
+  if (replayOeePlaying) {
+    clearInterval(replayOeeTimer);
+    replayOeePlaying = false;
+    btn.textContent = '▶ Rejouer';
+  } else {
+    replayOeePlaying = true;
+    btn.textContent = '⏸ Pause';
+    replayOeeTimer = setInterval(() => {
+      let cur = parseInt(document.getElementById('replay-oee-slider').value);
+      if (cur >= 30) { togglePlayOee(); return; }
+      setReplayOeeDay(cur + 1);
+    }, 350);
+  }
+}
+
+function stepReplayOee(delta) {
+  const cur = parseInt(document.getElementById('replay-oee-slider').value);
+  setReplayOeeDay(cur + delta);
+}
+
+function resetReplayOee() {
+  if (replayOeePlaying) togglePlayOee();
+  setReplayOeeDay(1);
+}
+
+function openCalculator(type) {
+  const modal = document.getElementById('calc-modal');
+  const title = document.getElementById('calc-modal-title');
+  const body = document.getElementById('calc-modal-body');
+  if (type === 'trs') {
+    title.textContent = '🧮 Mini-Calculateur TRS / TRG (AFNOR NF E60-182)';
+    body.innerHTML = `
+      <div style="display:grid; gap:10px;">
+        <label>Temps d'ouverture (h) : <input id="c2-to" type="number" value="500" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Temps requis (h) : <input id="c2-tr" type="number" value="460" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Temps de fonctionnement (h) : <input id="c2-tf" type="number" value="380" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Performance (%) : <input id="c2-p" type="number" value="78.57" step="0.1" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Qualité (%) : <input id="c2-q" type="number" value="97.8" step="0.1" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <div id="c2-res" style="padding:10px; border-radius:8px; background:var(--card-highlight); font-family:monospace;"></div>
+      </div>`;
+    calcTrsModal();
+  } else {
+    title.textContent = '⚡ Calculateur Impact SMED & Micro-arrêts';
+    body.innerHTML = `
+      <div style="display:grid; gap:10px;">
+        <label>Heures SMED économisées / mois : <input id="c2-smed" type="number" value="24" oninput="calcPertesModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Micro-arrêts réduits (h/mois) : <input id="c2-micro" type="number" value="32" oninput="calcPertesModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Marge horaire (€/h) : <input id="c2-rate" type="number" value="480" oninput="calcPertesModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <div id="c2-pertes-res" style="padding:10px; border-radius:8px; background:var(--card-highlight); font-family:monospace;"></div>
+      </div>`;
+    calcPertesModal();
+  }
+  modal.style.display = 'flex';
+}
+
+function calcTrsModal() {
+  const to = Math.max(1, parseFloat(document.getElementById('c2-to').value) || 500);
+  const tr = Math.max(1, parseFloat(document.getElementById('c2-tr').value) || 460);
+  const tf = Math.max(0, parseFloat(document.getElementById('c2-tf').value) || 380);
+  const p = (parseFloat(document.getElementById('c2-p').value) || 0) / 100.0;
+  const q = (parseFloat(document.getElementById('c2-q').value) || 0) / 100.0;
+  const d = tf / tr;
+  const trs = d * p * q * 100;
+  const trg = (tf / to) * p * q * 100;
+  document.getElementById('c2-res').innerHTML = `Dispo D = ${(d*100).toFixed(2)}%<br><strong>TRS = ${trs.toFixed(2)}%</strong> | TRG = ${trg.toFixed(2)}%`;
+}
+
+function calcPertesModal() {
+  const smed = parseFloat(document.getElementById('c2-smed').value) || 0;
+  const micro = parseFloat(document.getElementById('c2-micro').value) || 0;
+  const rate = parseFloat(document.getElementById('c2-rate').value) || 0;
+  const totalH = smed + micro;
+  const gainEur = totalH * rate;
+  document.getElementById('c2-pertes-res').innerHTML = `Heures productives gagnées : <strong>+${totalH.toFixed(1)} h/mois</strong><br>Valorisation : <strong style="color:#10b981">+${Math.round(gainEur).toLocaleString()} €/mois</strong>`;
+}
+
+function closeModal() { document.getElementById('calc-modal').style.display = 'none'; }
+function closeModalOnOutside(e) { if (e.target.id === 'calc-modal') closeModal(); }
+
+setReplayOeeDay(1);
 </script>
 
 </body>
