@@ -1,59 +1,53 @@
 import React, { useState, useMemo } from 'react';
-import { Calculator, RotateCcw, HelpCircle, Layers } from 'lucide-react';
-
-interface BearingPreset {
-  name: string;
-  n: number; // number of balls
-  d: number; // ball diameter mm
-  D: number; // pitch diameter mm
-  alpha: number; // contact angle deg
-}
-
-const PRESETS: BearingPreset[] = [
-  { name: 'SKF 6312 (Cas 1 - Moteur 55kW)', n: 8, d: 22.0, D: 95.0, alpha: 0 },
-  { name: 'SKF 6205 (Moteur standard 4kW)', n: 9, d: 7.94, D: 38.5, alpha: 0 },
-  { name: 'SKF 7310-BEP (Contact oblique)', n: 12, d: 17.46, D: 80.0, alpha: 40 },
-  { name: 'FAG 22216 (Rouleaux sphériques)', n: 16, d: 20.0, D: 105.0, alpha: 12 }
-];
+import {
+  BEARING_PRESETS,
+  SKF_6312_SPEC,
+  computeBearingFrequencies,
+  type BearingPresetSpec,
+} from '../../utils/bearingKinematics';
 
 export const BearingFrequencyCalculator: React.FC = () => {
-  const [rpm, setRpm] = useState<number>(1480);
-  const [n, setN] = useState<number>(8);
-  const [d, setD] = useState<number>(22.0);
-  const [D, setPitchD] = useState<number>(95.0);
-  const [alphaDeg, setAlphaDeg] = useState<number>(0);
+  const [rpm, setRpm] = useState<number>(SKF_6312_SPEC.rpm);
+  const [n, setN] = useState<number>(SKF_6312_SPEC.nbBalls);
+  const [d, setD] = useState<number>(SKF_6312_SPEC.ballDiameterMm);
+  const [D, setPitchD] = useState<number>(SKF_6312_SPEC.pitchDiameterMm);
+  const [alphaDeg, setAlphaDeg] = useState<number>(SKF_6312_SPEC.contactAngleDeg);
 
-  const applyPreset = (p: BearingPreset) => {
-    setN(p.n);
-    setD(p.d);
-    setPitchD(p.D);
-    setAlphaDeg(p.alpha);
+  const applyPreset = (p: BearingPresetSpec) => {
+    setN(p.nbBalls);
+    setD(p.ballDiameterMm);
+    setPitchD(p.pitchDiameterMm);
+    setAlphaDeg(p.contactAngleDeg);
   };
 
   // Calculations
   const results = useMemo(() => {
-    const fr = rpm / 60; // Hz
-    const alphaRad = (alphaDeg * Math.PI) / 180;
-    const cosAlpha = Math.cos(alphaRad);
-    const ratio = d / D;
-
-    // BPFO: Ball Pass Frequency Outer Race
-    const bpfo = (n / 2) * fr * (1 - ratio * cosAlpha);
-    // BPFI: Ball Pass Frequency Inner Race
-    const bpfi = (n / 2) * fr * (1 + ratio * cosAlpha);
-    // BSF: Ball Spin Frequency (défaut sur élément roulant)
-    const bsf = (D / (2 * d)) * fr * (1 - Math.pow(ratio * cosAlpha, 2));
-    // FTF: Fundamental Train Frequency (cage)
-    const ftf = 0.5 * fr * (1 - ratio * cosAlpha);
-
+    if (rpm < 0 || n < 1 || d <= 0 || D <= d) {
+      return {
+        fr: 0,
+        bpfo: 0,
+        bpfi: 0,
+        bsf: 0,
+        ftf: 0,
+        ratioBpfo: 0,
+        ratioBpfi: 0,
+      };
+    }
+    const calc = computeBearingFrequencies({
+      rpm,
+      nbBalls: n,
+      ballDiameterMm: d,
+      pitchDiameterMm: D,
+      contactAngleDeg: alphaDeg,
+    });
     return {
-      fr: +fr.toFixed(2),
-      bpfo: +bpfo.toFixed(2),
-      bpfi: +bpfi.toFixed(2),
-      bsf: +bsf.toFixed(2),
-      ftf: +ftf.toFixed(2),
-      ratioBpfo: +(bpfo / fr).toFixed(2),
-      ratioBpfi: +(bpfi / fr).toFixed(2),
+      fr: calc.fr,
+      bpfo: calc.bpfo,
+      bpfi: calc.bpfi,
+      bsf: calc.bsf,
+      ftf: calc.ftf,
+      ratioBpfo: +calc.orderBpfo.toFixed(2),
+      ratioBpfi: +calc.orderBpfi.toFixed(2),
     };
   }, [rpm, n, d, D, alphaDeg]);
 
@@ -73,7 +67,7 @@ export const BearingFrequencyCalculator: React.FC = () => {
       {/* Preset Buttons */}
       <div className="flex flex-wrap items-center gap-2 mb-5">
         <span className="text-xs font-mono text-slate-400">Préréglages industriels :</span>
-        {PRESETS.map((p, i) => (
+        {BEARING_PRESETS.map((p, i) => (
           <button
             key={i}
             onClick={() => applyPreset(p)}

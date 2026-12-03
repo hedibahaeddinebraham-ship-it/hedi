@@ -379,9 +379,9 @@ export const Module4Predictive: React.FC = () => {
               Analyse du signal accélérométrique haute fréquence (F_s = 25,6 kHz) :
             </p>
             <ul className="mt-2 space-y-1 text-slate-300">
-              <li>• <strong>Spectre d'enveloppe de Hilbert :</strong> Raie dominante à <strong>118,4 Hz</strong> avec harmoniques 2× et 3×.</li>
-              <li>• Calcul cinématique théorique BPFI = 4,79 × 24,67 Hz = <strong>118,17 Hz</strong> (concordance à 0,2 % près).</li>
-              <li>• Présence de bandes latérales à ± 24,7 Hz (modulation par la vitesse de rotation de l'arbre).</li>
+              <li>• <strong>Spectre d'enveloppe de Hilbert :</strong> Raie dominante autour de <strong>121,8 Hz</strong> avec harmoniques 2× et 3×.</li>
+              <li>• Calcul cinématique théorique SKF 6312 (n=8, d_w=22,225 mm, D_m=95 mm) : BPFI = 4,936 × 24,67 Hz = <strong>121,75 Hz</strong> (concordance à 0,04 % près).</li>
+              <li>• Présence de bandes latérales à ± 24,67 Hz (97,08 Hz et 146,42 Hz — modulation par la fréquence de rotation de l'arbre).</li>
               <li>• Diagnostic indiscutable : écaillage au Stade 3 sur la piste de la bague intérieure.</li>
             </ul>
           </div>

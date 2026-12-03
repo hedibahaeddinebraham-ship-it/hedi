@@ -255,7 +255,7 @@ export const ConnectedMachineVisualizer: React.FC = () => {
                   {activeSensor === 'edge' && 'Calculateur Edge Industriel — Protocole OPC UA & MQTT'}
                 </span>
                 <p className="text-slate-300 mt-1">
-                  {activeSensor === 'vib' && 'Échantillonnage continu à 25.6 kHz. Permet le calcul du RMS global selon ISO 20816 et la FFT avec extraction de BPFI (118.2 Hz).'}
+                  {activeSensor === 'vib' && 'Échantillonnage continu à 25.6 kHz. Permet le calcul du RMS global selon ISO 20816 et la FFT avec extraction de BPFI (121.75 Hz pour SKF 6312 à 1 480 tr/min).'}
                   {activeSensor === 'temp' && 'Surveillance thermique pour détection des pertes Joules statoriques et surcharge mécanique. Seuil d’alarme classe F : 90°C.'}
                   {activeSensor === 'edge' && 'Filtrage temporel local, extraction des indicateurs statistiques (RMS, Kurtosis, Facteur de crête) et synchronisation vers la GMAO 4.0.'}
                 </p>

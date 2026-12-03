@@ -1,16 +1,19 @@
 import React, { useState, useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts';
 import { Activity, Sliders, AlertTriangle, ShieldCheck, Zap } from 'lucide-react';
+import { SKF_6312_SPEC, computeBearingFrequencies } from '../../utils/bearingKinematics';
 
 export const FFTSimulator: React.FC = () => {
-  const [rpm, setRpm] = useState<number>(1480); // tr/min
+  const [rpm, setRpm] = useState<number>(SKF_6312_SPEC.rpm); // tr/min
   const [faultType, setFaultType] = useState<'healthy' | 'unbalance' | 'misalignment' | 'bearing_bpfi'>('bearing_bpfi');
 
-  const fr = useMemo(() => rpm / 60, [rpm]); // rotation frequency in Hz
-
-  // Theoretical kinematic frequencies
-  const bpfo = useMemo(() => +(3.21 * fr).toFixed(1), [fr]);
-  const bpfi = useMemo(() => +(4.79 * fr).toFixed(1), [fr]);
+  // Fréquences cinématiques exactes du roulement SKF 6312 (Z=8, dw=22.225 mm, Dm=95 mm, α=0°)
+  const bearing = useMemo(
+    () => computeBearingFrequencies({ ...SKF_6312_SPEC, rpm }),
+    [rpm]
+  );
+  const fr = bearing.fr;
+  const bpfi = bearing.bpfi;
 
   // Generate simulated spectral data points (0 to 250 Hz)
   const spectrumData = useMemo(() => {

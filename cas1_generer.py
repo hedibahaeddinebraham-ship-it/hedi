@@ -23,21 +23,34 @@ from scipy.optimize import minimize_scalar
 from scipy.integrate import quad
 import plotly.offline as po
 
-def generate_bearing_frequencies():
-    """Calcule les fréquences de défaut cinématiques théoriques du roulement SKF 6312."""
-    rpm = 1480.0
-    fr = rpm / 60.0  # 24.667 Hz
-    Nb = 8           # Nombre de billes
-    d = 22.0         # Diamètre des billes (mm)
-    D = 95.0         # Diamètre primitif moyen (mm)
-    alpha = 0.0      # Angle de contact (degrés)
-    cos_a = np.cos(np.radians(alpha))
+def generate_bearing_frequencies(rpm=1480.0, nb=8, d=22.225, D=95.0, alpha=0.0):
+    """Calcule les fréquences de défaut cinématiques exactes du roulement SKF 6312.
 
-    # Formules cinématiques normées
-    bpfi = (Nb / 2.0) * fr * (1.0 + (d / D) * cos_a)  # Défaut bague interne
-    bpfo = (Nb / 2.0) * fr * (1.0 - (d / D) * cos_a)  # Défaut bague externe
-    bsf = (D / (2.0 * d)) * fr * (1.0 - ((d / D) * cos_a)**2)  # Défaut élément roulant
-    ftf = 0.5 * fr * (1.0 - (d / D) * cos_a)           # Défaut cage
+    Caractéristiques catalogue SKF 6312 : alésage 60 mm, D_ext = 130 mm, largeur 31 mm,
+    Nb = 8 billes, diamètre de bille d = 22.225 mm (7/8"), diamètre primitif D = 95.0 mm, α = 0°.
+    """
+    if rpm < 0:
+        raise ValueError("La vitesse de rotation rpm doit être >= 0.")
+    if nb < 1:
+        raise ValueError("Le nombre de billes nb doit être >= 1.")
+    if d <= 0 or D <= d:
+        raise ValueError("Géométrie invalide : D doit être > d > 0.")
+
+    fr = rpm / 60.0  # 24.6667 Hz pour 1 480 tr/min
+    cos_a = float(np.cos(np.radians(alpha)))
+    geom_ratio = (d / D) * cos_a
+
+    # Ordres cinématiques adimensionnels (multiplicateurs de fr)
+    bpfi_order = (nb / 2.0) * (1.0 + geom_ratio)
+    bpfo_order = (nb / 2.0) * (1.0 - geom_ratio)
+    bsf_order = (D / (2.0 * d)) * (1.0 - geom_ratio**2)
+    ftf_order = 0.5 * (1.0 - geom_ratio)
+
+    # Fréquences en Hz
+    bpfi = bpfi_order * fr  # Défaut bague interne
+    bpfo = bpfo_order * fr  # Défaut bague externe
+    bsf = bsf_order * fr    # Défaut élément roulant
+    ftf = ftf_order * fr    # Défaut cage
 
     return {
         'rpm': rpm,
@@ -46,9 +59,16 @@ def generate_bearing_frequencies():
         'bpfo': round(bpfo, 2),
         'bsf': round(bsf, 2),
         'ftf': round(ftf, 2),
-        'nb_balls': Nb,
+        'bpfi_order': round(bpfi_order, 3),
+        'bpfo_order': round(bpfo_order, 3),
+        'bsf_order': round(bsf_order, 3),
+        'ftf_order': round(ftf_order, 3),
+        'bpfi_minus_fr': round(bpfi - fr, 2),
+        'bpfi_plus_fr': round(bpfi + fr, 2),
+        'nb_balls': nb,
         'ball_diam_mm': d,
-        'pitch_diam_mm': D
+        'pitch_diam_mm': D,
+        'contact_angle_deg': alpha,
     }
 
 def generate_vibration_timeline():
@@ -115,8 +135,8 @@ def generate_fft_spectra(bearing_info):
     fs = 2000.0 # Fréquence d'échantillonnage FFT utile (0-1000 Hz)
     f = np.linspace(0, 600, 600)
     fr = bearing_info['fr']     # 24.67 Hz
-    bpfi = bearing_info['bpfi'] # 118.2 Hz
-    bpfo = bearing_info['bpfo'] # 79.1 Hz
+    bpfi = bearing_info['bpfi'] # 121.75 Hz (SKF 6312)
+    bpfo = bearing_info['bpfo'] # 75.58 Hz (SKF 6312)
     
     # 1. Spectre État Sain (Jour 10)
     # Pics principaux : 1x fr (balourd résiduel faible), 2x fr (désalignement mineur)
@@ -126,7 +146,7 @@ def generate_fft_spectra(bearing_info):
     amp_healthy += 0.15 * np.exp(-((f - 3*fr) / 2.5)**2)
     
     # 2. Spectre Dégradation Débutante (Jour 65)
-    # Émergence de BPFI (118.2 Hz)
+    # Émergence de BPFI (121.75 Hz)
     amp_stage2 = 0.08 + 0.05 * np.random.rand(len(f))
     amp_stage2 += 0.9 * np.exp(-((f - fr) / 2.0)**2)
     amp_stage2 += 0.4 * np.exp(-((f - 2*fr) / 2.0)**2)
@@ -330,9 +350,9 @@ def simulate_strategies(rel_data, Cp=1800.0, Cc=15000.0):
         }
     }
 
-def generate_svg_fan_system():
+def generate_svg_fan_system(bearing_info):
     """Génère le schéma vectoriel technique SVG du moto-ventilateur 55 kW avec capteurs."""
-    return '''
+    return f'''
 <svg viewBox="0 0 940 380" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="motorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -385,7 +405,7 @@ def generate_svg_fan_system():
 
   <!-- PALIER AVANT MOTEUR (6312) - ZONE DU DÉFAUT BPFI -->
   <g class="comp-interactive cursor-pointer focus:outline-none" tabindex="0"
-     data-info="Palier Côté Accouplement (Défaut Détecté) : Roulement rigide à billes 6312. Vitesse RMS = 5.82 mm/s (Zone C Alerte ISO). Défaut BPFI à 118.2 Hz.">
+     data-info="Palier Côté Accouplement (Défaut Détecté) : Roulement rigide à billes SKF 6312. Vitesse RMS = 5.82 mm/s (Zone C Alerte ISO). Défaut BPFI à {bearing_info['bpfi']} Hz.">
     <rect x="290" y="160" width="22" height="74" rx="3" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
     <!-- Capteur Accélérométrique Triaxial Palier Avant -->
     <circle cx="301" cy="140" r="10" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
@@ -430,27 +450,27 @@ def generate_svg_fan_system():
 </svg>
 '''
 
-def generate_svg_bearing_kinematics():
-    """Génère le schéma vectoriel de la cinématique et des fréquences de défaut du roulement 6312."""
-    return '''
+def generate_svg_bearing_kinematics(bearing_info):
+    """Génère le schéma vectoriel de la cinématique et des fréquences de défaut du roulement SKF 6312."""
+    return f'''
 <svg viewBox="0 0 540 320" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">
   <!-- Bague externe (Fixe dans le palier) -->
   <circle cx="270" cy="160" r="130" fill="none" stroke="#64748b" stroke-width="14" />
-  <text x="270" y="24" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">Bague Externe Fixe (D = 95 mm)</text>
+  <text x="270" y="24" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">Bague Externe Fixe (Dm = {bearing_info['pitch_diam_mm']} mm)</text>
 
   <!-- Bague interne (Solidaire de l'arbre 1 480 tr/min) -->
   <circle cx="270" cy="160" r="60" fill="#0284c7" stroke="#38bdf8" stroke-width="10" />
   <circle cx="270" cy="160" r="35" fill="#0f172a" stroke="#334155" stroke-width="2" />
   <text x="270" y="157" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">Arbre</text>
-  <text x="270" y="172" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">fr = 24.7 Hz</text>
+  <text x="270" y="172" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">fr = {bearing_info['fr']} Hz</text>
 
   <!-- DÉFAUT SUR LA BAGUE INTERNE (Écaille rouge BPFI) -->
   <path d="M 330 160 A 60 60 0 0 1 325 185" stroke="#ef4444" stroke-width="12" fill="none" />
   <circle cx="335" cy="172" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" />
-  <text x="355" y="175" fill="#ef4444" font-size="11" font-weight="black">Défaut BPFI (118.2 Hz)</text>
-  <text x="355" y="190" fill="#fca5a5" font-size="9" font-family="monospace">Modulation ± fr (24.7 Hz)</text>
+  <text x="355" y="175" fill="#ef4444" font-size="11" font-weight="black">Défaut BPFI ({bearing_info['bpfi']} Hz)</text>
+  <text x="355" y="190" fill="#fca5a5" font-size="9" font-family="monospace">Modulation ± fr ({bearing_info['fr']} Hz)</text>
 
-  <!-- 8 Billes (d = 22 mm) réparties à 45° -->
+  <!-- {bearing_info['nb_balls']} Billes (dw = {bearing_info['ball_diam_mm']} mm) réparties à 45° -->
   <!-- Bille 1 (sur le défaut) -->
   <circle cx="330" cy="160" r="22" fill="#f8fafc" stroke="#475569" stroke-width="2" />
   <!-- Billes 2 à 8 -->
@@ -462,15 +482,15 @@ def generate_svg_bearing_kinematics():
   <circle cx="270" cy="100" r="22" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
   <circle cx="312" cy="118" r="22" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
 
-  <!-- Cage porte-billes (FTF = 9.87 Hz) -->
+  <!-- Cage porte-billes (FTF = {bearing_info['ftf']} Hz) -->
   <circle cx="270" cy="160" r="95" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 6" />
-  <text x="270" y="305" fill="#f59e0b" font-size="10" font-family="monospace" text-anchor="middle">CAGE : FTF = 9.87 Hz | BILLE : BSF = 51.8 Hz</text>
+  <text x="270" y="305" fill="#f59e0b" font-size="10" font-family="monospace" text-anchor="middle">CAGE : FTF = {bearing_info['ftf']} Hz | BILLE : BSF = {bearing_info['bsf']} Hz | BPFO = {bearing_info['bpfo']} Hz</text>
 </svg>
 '''
 
-def generate_svg_vibe_pipeline():
+def generate_svg_vibe_pipeline(bearing_info):
     """Génère le schéma fonctionnel du traitement du signal vibratoire."""
-    return '''
+    return f'''
 <svg viewBox="0 0 880 170" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="pGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -501,7 +521,7 @@ def generate_svg_vibe_pipeline():
     <rect width="155" height="135" rx="8" fill="url(#pGrad)" stroke="#10b981" stroke-width="2"/>
     <text x="15" y="28" fill="#34d399" font-size="11" font-weight="bold">3. FFT & Enveloppe</text>
     <text x="15" y="60" fill="#94a3b8" font-size="10">• Démodulation Hilbert</text>
-    <text x="15" y="80" fill="#94a3b8" font-size="10">• Raie BPFI = 118.2 Hz</text>
+    <text x="15" y="80" fill="#94a3b8" font-size="10">• Raie BPFI = {bearing_info['bpfi']} Hz</text>
     <text x="15" y="100" fill="#94a3b8" font-size="10">• Bandes latérales ± fr</text>
   </g>
   <path d="M 545 82 L 570 82" stroke="#10b981" stroke-width="2"/>
@@ -528,9 +548,9 @@ def generate_svg_vibe_pipeline():
 def generate_html(bearing_info, timeline_data, fft_data, rel_data, strat_data, output_file):
     """Génère le fichier HTML autonome pour le Cas 1."""
     plotly_js = po.get_plotlyjs()
-    svg_fan = generate_svg_fan_system()
-    svg_bearing = generate_svg_bearing_kinematics()
-    svg_pipe = generate_svg_vibe_pipeline()
+    svg_fan = generate_svg_fan_system(bearing_info)
+    svg_bearing = generate_svg_bearing_kinematics(bearing_info)
+    svg_pipe = generate_svg_vibe_pipeline(bearing_info)
 
     payload_json = json.dumps({
         'bearing': bearing_info,
@@ -936,7 +956,7 @@ def generate_html(bearing_info, timeline_data, fft_data, rel_data, strat_data, o
 
       <button class="nav-item" onclick="showTab('tab-surveillance')" id="nav-tab-surveillance">
         <div class="nav-item-title"><span>4. Diagnostic FFT & RUL</span><span>🔍</span></div>
-        <div class="nav-item-kpi">BPFI = 118.2 Hz | RUL = 340 h</div>
+        <div class="nav-item-kpi">BPFI = {bearing_info['bpfi']} Hz | RUL = 340 h</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-strategies')" id="nav-tab-strategies">
@@ -1048,19 +1068,31 @@ def generate_html(bearing_info, timeline_data, fft_data, rel_data, strat_data, o
                   <td><strong>Type de roulement avant</strong></td>
                   <td class="font-mono text-cyan-400 font-bold">SKF 6312</td>
                   <td>-</td>
-                  <td>Nb=8 billes, d=22mm, D=95mm, jeu radial C3</td>
+                  <td>Nb={bearing_info['nb_balls']} billes, dw={bearing_info['ball_diam_mm']} mm (7/8"), Dm={bearing_info['pitch_diam_mm']} mm, α={bearing_info['contact_angle_deg']}°, jeu radial C3</td>
                 </tr>
                 <tr>
                   <td><strong>Fréquence théorique BPFI</strong></td>
                   <td class="font-mono text-amber-400 font-bold">{bearing_info['bpfi']}</td>
                   <td>Hz</td>
-                  <td>4.793 × fr (Fréquence de passage sur bague interne)</td>
+                  <td>{bearing_info['bpfi_order']} × fr (Fréquence de passage sur bague interne)</td>
                 </tr>
                 <tr>
                   <td><strong>Fréquence théorique BPFO</strong></td>
                   <td class="font-mono">{bearing_info['bpfo']}</td>
                   <td>Hz</td>
-                  <td>3.207 × fr (Fréquence de passage sur bague externe)</td>
+                  <td>{bearing_info['bpfo_order']} × fr (Fréquence de passage sur bague externe)</td>
+                </tr>
+                <tr>
+                  <td><strong>Fréquence théorique BSF</strong></td>
+                  <td class="font-mono">{bearing_info['bsf']}</td>
+                  <td>Hz</td>
+                  <td>{bearing_info['bsf_order']} × fr (Rotation de bille ; impacts à 2 × BSF)</td>
+                </tr>
+                <tr>
+                  <td><strong>Fréquence théorique FTF</strong></td>
+                  <td class="font-mono">{bearing_info['ftf']}</td>
+                  <td>Hz</td>
+                  <td>{bearing_info['ftf_order']} × fr (Fréquence fondamentale de cage)</td>
                 </tr>
                 <tr>
                   <td><strong>Seuil Alerte ISO 20816-3 (Zone C)</strong></td>
@@ -1270,8 +1302,8 @@ def generate_html(bearing_info, timeline_data, fft_data, rel_data, strat_data, o
         </div>
 
         <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
-          L'analyse spectrale révèle une raie dominante très nette à <strong>{bearing_info['bpfi']} Hz</strong> correspondant exactement à la fréquence <strong>BPFI</strong> de passage des billes sur l'écaille de la bague interne. 
-          Cette raie est modulée en amplitude par la fréquence de rotation de l'arbre (fr = {bearing_info['fr']} Hz), générant des bandes latérales caractéristiques à <strong>93.5 Hz</strong> (BPFI - fr) et <strong>142.9 Hz</strong> (BPFI + fr).
+          L'analyse spectrale révèle une raie dominante très nette à <strong>{bearing_info['bpfi']} Hz</strong> correspondant exactement à la fréquence <strong>BPFI</strong> ({bearing_info['bpfi_order']} × fr) de passage des billes sur l'écaille de la bague interne. 
+          Cette raie est modulée en amplitude par la fréquence de rotation de l'arbre (fr = {bearing_info['fr']} Hz), générant des bandes latérales caractéristiques à <strong>{bearing_info['bpfi_minus_fr']} Hz</strong> (BPFI - fr) et <strong>{bearing_info['bpfi_plus_fr']} Hz</strong> (BPFI + fr).
         </p>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px;">
@@ -1807,7 +1839,7 @@ function initPlotlyCharts() {{
       name: 'Spectre FFT J-115',
       line: {{ color: '#ef4444', width: 1.8 }}
     }}
-  ], Object.assign(getPlotlyLayout('Spectre FFT à 115 Jours : Raie BPFI (118.2 Hz) & Bandes Latérales'), {{
+  ], Object.assign(getPlotlyLayout('Spectre FFT à 115 Jours : Raie BPFI (' + PAYLOAD.bearing.bpfi + ' Hz) & Bandes Latérales'), {{
     xaxis: {{ title: 'Fréquence (Hz)', range: [0, 400] }},
     yaxis: {{ title: 'Amplitude Vitesse (mm/s)' }}
   }}), {{ responsive: true, displaylogo: false }});

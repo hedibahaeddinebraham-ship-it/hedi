@@ -21,9 +21,10 @@ export const CASE_STUDIES: CaseStudyData[] = [
     inputParameters: {
       'Puissance nominale': '55 kW',
       'Vitesse de rotation': '1 480 tr/min (fr = 24.67 Hz)',
-      'Type de roulement avant': 'Roulement rigide à billes 6312 (n=8 billes, d=22mm, D=95mm)',
-      'Fréquence BPFI théorique': '118.2 Hz (4.79 × fr)',
-      'Fréquence BPFO théorique': '79.1 Hz (3.21 × fr)',
+      'Type de roulement avant': 'Roulement rigide à billes SKF 6312 (n=8 billes, d_w=22.225 mm, D_m=95.0 mm, α=0°)',
+      'Fréquence BPFI théorique': '121.75 Hz (4.94 × fr)',
+      'Fréquence BPFO théorique': '75.58 Hz (3.06 × fr)',
+      'Fréquence BSF / FTF théorique': 'BSF = 49.83 Hz (2.02 × fr) | FTF = 9.45 Hz (0.38 × fr)',
       'Seuil ISO 20816-3 Zone C': '4.5 mm/s RMS (Alerte)',
       'Seuil ISO 20816-3 Zone D': '7.1 mm/s RMS (Danger arrêt immédiat)'
     },
@@ -31,7 +32,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       '1. Mesure triaxiale continue (accéléromètres piézoélectriques 100 mV/g connectés à un boîtier Edge IIoT).',
       '2. Analyse temporelle : calcul glissant du RMS (mm/s) et du Kurtosis sur signaux bruts à 25.6 kHz.',
       '3. Démodulation et analyse d’enveloppe de Hilbert pour isoler les chocs haute fréquence.',
-      '4. Analyse spectrale FFT : identification d’une raie dominante à 118.4 Hz accompagnée de bandes latérales à ± 24.7 Hz (fréquence de rotation fr), signature indiscutable d’un défaut sur la bague intérieure.',
+      '4. Analyse spectrale FFT : identification d’une raie dominante à 121.75 Hz accompagnée de bandes latérales à ± 24.67 Hz (97.08 Hz et 146.42 Hz, fréquence de rotation fr), signature indiscutable d’un défaut sur la bague intérieure.',
       '5. Analyse MCSA en parallèle : confirmation de l’absence de barres rotoriques cassées (pas de bandes latérales à ± 2s.f_réseau autour du 50 Hz).'
     ],
     keyCalculations: [
