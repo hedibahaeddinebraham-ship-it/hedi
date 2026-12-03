@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Bookmark, Trash2, ArrowRight } from 'lucide-react';
+import { X, Bookmark, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useFavorites } from '../../context/FavoritesContext';
 

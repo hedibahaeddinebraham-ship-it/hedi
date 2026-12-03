@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, Search, FileText, Calendar, Lock, Wrench, CheckCircle2, Archive, ArrowRight } from 'lucide-react';
+import { Bell, Search, FileText, Calendar, Lock, Wrench, CheckCircle2, Archive } from 'lucide-react';
 
 interface StepDetail {
   id: number;

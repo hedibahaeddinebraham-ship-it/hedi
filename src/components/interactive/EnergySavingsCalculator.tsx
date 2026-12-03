@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Zap, Wind, Leaf, TrendingUp } from 'lucide-react';
+import { Zap, Wind } from 'lucide-react';
 import {
   CAS3_AIR_DEFAULTS,
   computeCompressedAirSavings,

@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   Search,
@@ -25,9 +25,29 @@ const CATEGORY_COLORS: Record<string, string> = {
 const getCatColor = (cat: string) => CATEGORY_COLORS[cat] || 'text-slate-400 bg-slate-800/50 border-slate-600/30';
 
 export const Glossaire: React.FC = () => {
+  const { hash } = useLocation();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Tous');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [lastHash, setLastHash] = useState<string>('');
+
+  const targetId = hash.replace(/^#/, '');
+  if (hash !== lastHash) {
+    setLastHash(hash);
+    if (targetId && GLOSSARY_TERMS.some(t => t.id === targetId)) {
+      setSelectedCategory('Tous');
+      setSearch('');
+      setExpandedId(targetId);
+    }
+  }
+
+  useEffect(() => {
+    if (!targetId || !GLOSSARY_TERMS.some(t => t.id === targetId)) return;
+    const timer = setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [targetId]);
 
   const filtered = useMemo(() => {
     return GLOSSARY_TERMS.filter(term => {
@@ -144,6 +164,7 @@ export const Glossaire: React.FC = () => {
                   return (
                     <div
                       key={term.id}
+                      id={term.id}
                       className={`rounded-xl border transition-all overflow-hidden cursor-pointer ${
                         isExpanded
                           ? `${catColor.split(' ').slice(1).join(' ')} border-opacity-60`

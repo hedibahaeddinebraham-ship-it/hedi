@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GitFork, CheckCircle, ArrowRight, ShieldAlert, Cpu, Wrench, RefreshCw } from 'lucide-react';
+import { CheckCircle, RefreshCw } from 'lucide-react';
 
 export const DecisionMatrixDiagram: React.FC = () => {
   const [safetyImpact, setSafetyImpact] = useState<boolean | null>(null);

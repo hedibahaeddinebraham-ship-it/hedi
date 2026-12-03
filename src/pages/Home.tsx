@@ -10,10 +10,7 @@ import {
   Zap, 
   ShieldCheck, 
   Activity, 
-  TrendingUp, 
-  CheckCircle2, 
   BookOpen, 
-  ExternalLink,
   ChevronRight,
   Calculator
 } from 'lucide-react';

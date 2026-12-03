@@ -5,10 +5,8 @@ import {
   BarChart2,
   Gauge,
   Leaf,
-  BookOpen,
   Printer,
   Bookmark,
-  ChevronRight,
   Calculator,
   Activity,
   Settings

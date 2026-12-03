@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, Clock, Zap, Activity, Thermometer, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, Clock } from 'lucide-react';
 
 interface Stage {
   stageNumber: number;

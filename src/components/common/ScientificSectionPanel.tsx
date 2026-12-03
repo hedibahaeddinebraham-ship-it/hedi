@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   BookOpen, 
   Table, 
-  HelpCircle, 
   Sigma, 
   CheckCircle2, 
   AlertTriangle, 
@@ -12,9 +11,6 @@ import {
   Check, 
   ChevronDown, 
   ChevronUp, 
-  Layers, 
-  Sparkles,
-  ArrowRight,
   Calculator,
   Compass
 } from 'lucide-react';

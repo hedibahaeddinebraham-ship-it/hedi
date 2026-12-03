@@ -12,9 +12,7 @@ import {
   Compass, 
   Sliders, 
   HeartPulse, 
-  Zap, 
-  BookOpen, 
-  ShieldCheck 
+  Zap 
 } from 'lucide-react';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { useFavorites } from '../../context/FavoritesContext';

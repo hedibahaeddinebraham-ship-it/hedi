@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, X, BookOpen, Calculator, Layers, FileText, ArrowRight } from 'lucide-react';
+import { Search, X, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { GLOSSARY_TERMS } from '../../data/glossary';
 import { CASE_STUDIES } from '../../data/caseStudies';
@@ -21,9 +21,9 @@ const STATIC_SEARCH_ITEMS: SearchItem[] = [
   { id: 'm5', title: 'Module 5 : PHM — Prognostics and Health Management', category: 'Module', snippet: 'ISO 13374, Health Index HI(t), RUL stochastique, modèles IA et matrice de criticité', path: '/module-5' },
   { id: 'm6', title: 'Module 6 : Management énergétique et norme ISO 50001', category: 'Module', snippet: 'Cycle PDCA, UES/SEU, EnPI/SER, rendement moteur IE1-IE4, compresseur d’air, fuites', path: '/module-6' },
   { id: 'calc-hub', title: 'Hub Simulateurs & Calculateurs Interactifs', category: 'Simulateur', snippet: 'Tous les calculateurs : MTBF/MTTR, TRS/OEE, FFT, BPFO/BPFI, RUL, ISO 50001, LCC', path: '/calculateurs' },
-  { id: 'cases-hub', title: 'Études de Cas Industrielles', category: 'Étude de cas', snippet: 'Moteur 55 kW, Ligne de conditionnement TRS, Centrale air comprimé 250 kW', path: '/etudes-de-cas' },
+  { id: 'cases-hub', title: 'Études de Cas Industrielles', category: 'Étude de cas', snippet: 'Moteur 55 kW, Ligne de conditionnement TRS, Centrale air comprimé 250 kW, Turboréacteur C-MAPSS', path: '/etudes-de-cas' },
   { id: 'biblio', title: 'Bibliographie & Normes Scientifiques', category: 'Source', snippet: 'Normes officielles ISO, CEI, AFNOR, NIST et articles avec DOI vérifiables', path: '/bibliographie' },
-  { id: 'glossary', title: 'Glossaire Technique Bilingue Français - Anglais', category: 'Glossaire', snippet: 'Plus de 50 acronymes et définitions normatives avec formules mathématiques', path: '/glossaire' },
+  { id: 'glossary', title: 'Glossaire Technique Bilingue Français - Anglais', category: 'Glossaire', snippet: `${GLOSSARY_TERMS.length} acronymes et définitions normatives avec formules mathématiques`, path: '/glossaire' },
 ];
 
 export const GlobalSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
@@ -32,10 +32,6 @@ export const GlobalSearchModal: React.FC<{ isOpen: boolean; onClose: () => void 
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        // open or close
-      }
       if (e.key === 'Escape' && isOpen) {
         onClose();
       }

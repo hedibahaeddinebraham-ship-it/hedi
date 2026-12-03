@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Database, Filter, AlertTriangle, HeartPulse, Hourglass, CheckSquare, ArrowRight } from 'lucide-react';
+import { Database, Filter, AlertTriangle, HeartPulse, Hourglass, CheckSquare } from 'lucide-react';
 
 interface PHMBlock {
   code: string;

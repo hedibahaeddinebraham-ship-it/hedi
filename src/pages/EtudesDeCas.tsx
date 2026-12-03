@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   FlaskConical,
   ChevronRight,
@@ -36,7 +36,18 @@ const getCatColor = (cat: string) => CATEGORY_COLORS[cat] || 'text-cyan-400 bg-c
 
 export const EtudesDeCas: React.FC = () => {
   const { theme } = useTheme();
-  const [activeCase, setActiveCase] = useState<string>(CASE_STUDIES[3]?.id || CASE_STUDIES[0]?.id || '');
+  const { hash } = useLocation();
+  const [selectedCaseOverride, setSelectedCaseOverride] = useState<string | null>(null);
+  const [lastHash, setLastHash] = useState<string>(hash);
+  if (hash !== lastHash) {
+    setLastHash(hash);
+    setSelectedCaseOverride(null);
+  }
+  const hashCaseId = hash.replace(/^#/, '');
+  const activeCase =
+    selectedCaseOverride ??
+    (CASE_STUDIES.some(c => c.id === hashCaseId) ? hashCaseId : (CASE_STUDIES[3]?.id || CASE_STUDIES[0]?.id || ''));
+  const setActiveCase = (id: string) => setSelectedCaseOverride(id);
   const [viewMode, setViewMode] = useState<'interactive' | 'overview'>('interactive');
   const [isIframeExpanded, setIsIframeExpanded] = useState<boolean>(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);

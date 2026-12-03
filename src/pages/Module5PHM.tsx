@@ -6,10 +6,8 @@ import {
   TrendingUp,
   Database,
   AlertTriangle,
-  BookOpen,
   Printer,
   Bookmark,
-  ChevronRight,
   BarChart2,
   Cpu
 } from 'lucide-react';

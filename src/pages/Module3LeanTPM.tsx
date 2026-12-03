@@ -248,7 +248,7 @@ export const Module3LeanTPM: React.FC = () => {
             <div className="relative">
               <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-indigo-500/60 to-transparent hidden sm:block" />
               <div className="space-y-4">
-                {RCM_STEPS.map((s, i) => (
+                {RCM_STEPS.map((s, _i) => (
                   <div key={s.step} className="sm:pl-16 relative">
                     <div className="absolute left-0 top-4 w-12 h-12 rounded-full bg-indigo-950/80 border-2 border-indigo-500/50 text-indigo-400 font-black text-lg flex items-center justify-center hidden sm:flex">
                       {s.step}

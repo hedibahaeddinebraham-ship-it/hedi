@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { AreaChart, Area, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts';
-import { Hourglass, Sliders, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { AreaChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts';
+import { AlertTriangle } from 'lucide-react';
 
 export const RULDegradationSimulator: React.FC = () => {
   const [currentOperatingHours, setCurrentOperatingHours] = useState<number>(450); // current time t0
   const [degradationRate, setDegradationRate] = useState<number>(0.0016); // alpha in exp(-alpha * t)
   const [criticalThreshold, setCriticalThreshold] = useState<number>(20); // 20% HI is failure
-  const [uncertaintySpread, setUncertaintySpread] = useState<number>(15); // +/- percentage cone
+  const [uncertaintySpread] = useState<number>(15); // +/- percentage cone
 
   // Calculations
   const { chartData, estimatedRul, currentHi } = useMemo(() => {

@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   Search,
@@ -19,9 +19,9 @@ type RefType = 'Tous' | 'Norme internationale' | 'Publication à comité de lect
 
 const TYPE_COLORS: Record<string, string> = {
   'Norme internationale': 'text-emerald-400 bg-emerald-950/40 border-emerald-500/30',
-  'Article scientifique': 'text-cyan-400 bg-cyan-950/40 border-cyan-500/30',
-  'Ouvrage de référence': 'text-blue-400 bg-blue-950/40 border-blue-500/30',
-  'Rapport technique': 'text-amber-400 bg-amber-950/40 border-amber-500/30',
+  'Publication à comité de lecture': 'text-cyan-400 bg-cyan-950/40 border-cyan-500/30',
+  'Rapport institutionnel / NIST': 'text-amber-400 bg-amber-950/40 border-amber-500/30',
+  'Guide technique': 'text-blue-400 bg-blue-950/40 border-blue-500/30',
 };
 const getTypeColor = (type: string) => TYPE_COLORS[type] || 'text-slate-400 bg-slate-800/40 border-slate-600/30';
 
@@ -35,10 +35,31 @@ const MODULE_COLORS: Record<string, string> = {
 };
 
 export const Bibliographie: React.FC = () => {
+  const { hash } = useLocation();
   const [search, setSearch] = useState('');
   const [selectedType, setSelectedType] = useState<RefType>('Tous');
   const [selectedModule, setSelectedModule] = useState<string>('Tous');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [lastHash, setLastHash] = useState<string>('');
+
+  const targetId = hash.replace(/^#/, '');
+  if (hash !== lastHash) {
+    setLastHash(hash);
+    if (targetId && SCIENTIFIC_REFERENCES.some(r => r.id === targetId)) {
+      setSelectedType('Tous');
+      setSelectedModule('Tous');
+      setSearch('');
+      setExpandedId(targetId);
+    }
+  }
+
+  useEffect(() => {
+    if (!targetId || !SCIENTIFIC_REFERENCES.some(r => r.id === targetId)) return;
+    const timer = setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [targetId]);
 
   const TYPES: RefType[] = ['Tous', 'Norme internationale', 'Publication à comité de lecture', 'Rapport institutionnel / NIST', 'Guide technique'];
   const MODULES = ['Tous', 'Module 1', 'Module 2', 'Module 3', 'Module 4', 'Module 5', 'Module 6'];
@@ -174,6 +195,7 @@ export const Bibliographie: React.FC = () => {
             return (
               <div
                 key={ref.id}
+                id={ref.id}
                 className={`rounded-xl border transition-all overflow-hidden ${
                   isExpanded ? 'border-slate-600 bg-slate-900/80' : 'border-slate-700/50 bg-slate-900/50 hover:border-slate-600 hover:bg-slate-900/70'
                 }`}

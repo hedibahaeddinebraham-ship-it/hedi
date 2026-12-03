@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts';
-import { HelpCircle, Calculator } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 
 export const ReliabilityCurveSimulator: React.FC = () => {
   const [mtbf, setMtbf] = useState<number>(5000); // hours

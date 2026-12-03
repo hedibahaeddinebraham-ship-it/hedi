@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, AlertTriangle, AlertOctagon, Wrench, ChevronRight, Activity } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, AlertOctagon, ChevronRight } from 'lucide-react';
 
 interface FleetAsset {
   id: string;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { DEMO_WORK_ORDERS } from '../../data/workOrders';
 import type { WorkOrderDemo } from '../../types';
-import { ClipboardList, Filter, CheckCircle2, Clock, AlertOctagon, Wrench, ChevronRight, User, Plus, RefreshCw } from 'lucide-react';
+import { Filter, Clock, ChevronRight, User, RefreshCw } from 'lucide-react';
 
 export const CMMSDashboardSimulator: React.FC = () => {
   const [orders, setOrders] = useState<WorkOrderDemo[]>(DEMO_WORK_ORDERS);

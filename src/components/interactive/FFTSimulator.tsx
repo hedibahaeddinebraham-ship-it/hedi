@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts';
-import { Activity, Sliders, AlertTriangle, ShieldCheck, Zap } from 'lucide-react';
 import { SKF_6312_SPEC, computeBearingFrequencies } from '../../utils/bearingKinematics';
 
 export const FFTSimulator: React.FC = () => {

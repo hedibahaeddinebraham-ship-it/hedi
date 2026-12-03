@@ -5,10 +5,8 @@ import {
   Zap,
   Search,
   AlertTriangle,
-  BookOpen,
   Printer,
   Bookmark,
-  ChevronRight,
   Radio,
   BarChart2
 } from 'lucide-react';

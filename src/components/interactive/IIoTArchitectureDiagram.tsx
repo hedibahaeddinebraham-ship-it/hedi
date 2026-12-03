@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, Shield, Cpu, Network, Database, LayoutDashboard, Wrench, ChevronRight } from 'lucide-react';
+import { Layers, Shield, Cpu, Network, Database, LayoutDashboard, ChevronRight } from 'lucide-react';
 
 interface ArchitectureLayer {
   level: string;

@@ -1,18 +1,7 @@
 import React from 'react';
-import { 
-  Layers, 
-  Cpu, 
-  Network, 
-  ShieldCheck, 
-  Database, 
-  LayoutDashboard, 
-  ExternalLink, 
-  Bookmark, 
-  Printer, 
-  AlertTriangle,
-  ArrowRight,
-  Workflow,
-  Radio
+import {
+  Bookmark,
+  Printer,
 } from 'lucide-react';
 import { IIoTArchitectureDiagram } from '../components/interactive/IIoTArchitectureDiagram';
 import { CMMSDashboardSimulator } from '../components/interactive/CMMSDashboardSimulator';

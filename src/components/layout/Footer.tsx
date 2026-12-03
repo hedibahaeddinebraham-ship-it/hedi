@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ShieldCheck, Cpu, BookOpen, Layers, HeartPulse } from 'lucide-react';
+import { Activity, ShieldCheck } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine, Legend } from 'recharts';
-import { Zap, HelpCircle } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 
 export const MotorEfficiencyCurve: React.FC = () => {
   const [ratedPowerKw, setRatedPowerKw] = useState<number>(55); // 55 kW

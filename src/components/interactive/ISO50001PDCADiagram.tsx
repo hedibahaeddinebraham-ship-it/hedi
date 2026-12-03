@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Target, Zap, CheckCircle2, RotateCw, ArrowRight, ShieldCheck, FileText } from 'lucide-react';
+import { Target, Zap, CheckCircle2, RotateCw } from 'lucide-react';
 
 interface PDCAPhase {
   phase: 'Plan' | 'Do' | 'Check' | 'Act';

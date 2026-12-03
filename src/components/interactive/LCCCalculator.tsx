@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
-import { Coins, HelpCircle, FileSpreadsheet, RotateCcw } from 'lucide-react';
 
 export const LCCCalculator: React.FC = () => {
   const [lifespanYears, setLifespanYears] = useState<number>(10); // 10 years

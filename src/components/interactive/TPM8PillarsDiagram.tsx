@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, UserCheck, Wrench, Award, Compass, GraduationCap, HeartPulse, Building2, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, UserCheck, Wrench, Award, Compass, GraduationCap, HeartPulse, Building2 } from 'lucide-react';
 
 interface Pillar {
   id: number;

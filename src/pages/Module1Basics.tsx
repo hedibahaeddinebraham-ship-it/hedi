@@ -1,19 +1,9 @@
 import React, { useState } from 'react';
-import { 
-  Cpu, 
-  HelpCircle, 
-  Table, 
-  GitFork, 
-  Activity, 
-  Calendar, 
-  CheckCircle2, 
-  ShieldAlert, 
-  FileSpreadsheet, 
-  Coins, 
-  Copy, 
-  Check, 
-  Bookmark, 
-  Printer 
+import {
+  Copy,
+  Check,
+  Bookmark,
+  Printer,
 } from 'lucide-react';
 import { ReliabilityCurveSimulator } from '../components/interactive/ReliabilityCurveSimulator';
 import { DecisionMatrixDiagram } from '../components/interactive/DecisionMatrixDiagram';

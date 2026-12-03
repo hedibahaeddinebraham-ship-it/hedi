@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HelpCircle, CheckCircle, Info } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 
 interface IshikawaBranch {
   id: string;

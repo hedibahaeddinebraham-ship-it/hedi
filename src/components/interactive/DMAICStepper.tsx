@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Target, BarChart2, Search, Lightbulb, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Target, BarChart2, Search, Lightbulb, CheckCircle2 } from 'lucide-react';
 
 interface DMAICPhase {
   letter: string;

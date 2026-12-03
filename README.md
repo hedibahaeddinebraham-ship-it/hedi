@@ -1,32 +1,38 @@
-# React + TypeScript + Vite
+# 4H2M — Maintenance Industrielle 4.0 & Fiabilité
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Plateforme scientifique, pédagogique et industrielle dédiée à l'ingénierie de la fiabilité, la maintenance prédictive (PHM), la performance Lean (TRS/TRG) et le management énergétique (ISO 50001).
 
-Currently, two official plugins are available:
+## Architecture du projet
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Frontend Web** : React 19, TypeScript, Vite 8, Tailwind CSS v4, Recharts, Lucide React
+  - **6 modules scientifiques** (`/module-1` à `/module-6`)
+  - **8 calculateurs & simulateurs interactifs** (`/calculateurs`)
+  - **4 études de cas industrielles** (`/etudes-de-cas` + rapports autonomes HTML/Plotly dans `public/etudes/cas1..4.html`)
+  - **Glossaire bilingue & Bibliographie normée** (`/glossaire`, `/bibliographie`) + recherche globale `Ctrl+K`
+  - **Thème sombre / clair** synchronisé avec les rapports embarqués
+- **Générateurs scientifiques Python** : `cas1_generer.py` à `cas4_generer.py` (NumPy, SciPy, scikit-learn, Plotly, NASA C-MAPSS `FD001..FD004`)
+- **Tests** : `tests/python/` (`unittest` / `pytest`) et `tests/unit/` (`node --test` / `Vitest`)
 
-## React Compiler
+## Démarrage rapide
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+# Frontend
+npm install
+npm run dev          # http://localhost:5173
+npm run lint         # oxlint src (0 erreur, 0 warning)
+npm run build        # tsc -b && vite build
 
-## Expanding the Oxlint configuration
+# Génération des études de cas Python
+python cas1_generer.py
+python cas2_generer.py
+python cas3_generer.py
+python cas4_generer.py
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# Tests Python
+python -m unittest discover -s tests/python -v
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Notes méthodologiques & transparence
+
+- Les études de cas 1 à 3 reposent sur des modèles analytiques et simulations physiques représentatives calibrées sur les normes **ISO 20816-3**, **AFNOR NF E60-182** et **ISO 50001 / 50006**.
+- L'étude de cas 4 exploite les données réelles du benchmark **NASA C-MAPSS** (`FD001..FD004`) dans `data/cmapss/`.

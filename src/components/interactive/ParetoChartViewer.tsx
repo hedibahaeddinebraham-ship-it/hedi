@@ -24,9 +24,8 @@ export const ParetoChartViewer: React.FC = () => {
   }, []);
 
   const chartData = useMemo(() => {
-    let cumulative = 0;
-    return INITIAL_PARETO_DATA.map((item) => {
-      cumulative += item.hours;
+    return INITIAL_PARETO_DATA.map((item, idx) => {
+      const cumulative = INITIAL_PARETO_DATA.slice(0, idx + 1).reduce((acc, d) => acc + d.hours, 0);
       const cumPercent = (cumulative / totalHours) * 100;
       return {
         ...item,
