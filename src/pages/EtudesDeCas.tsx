@@ -21,10 +21,10 @@ import { CASE_STUDIES } from '../data/caseStudies';
 import { useTheme } from '../context/ThemeContext';
 
 const CASE_HTML_PATHS: Record<string, string> = {
-  'case-motor-55kw': '/etudes/cas1.html',
-  'case-oee-line': '/etudes/cas2.html',
-  'case-energy-iso50001': '/etudes/cas3.html',
-  'case-turbofan-phm': '/etudes/cas4.html',
+  'case-motor-55kw': `${import.meta.env.BASE_URL}etudes/cas1.html`,
+  'case-oee-line': `${import.meta.env.BASE_URL}etudes/cas2.html`,
+  'case-energy-iso50001': `${import.meta.env.BASE_URL}etudes/cas3.html`,
+  'case-turbofan-phm': `${import.meta.env.BASE_URL}etudes/cas4.html`,
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
