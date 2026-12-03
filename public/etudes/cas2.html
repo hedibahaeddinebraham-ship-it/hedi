@@ -3903,6 +3903,12 @@ return Plotly;
         <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">SMED, 5S & Maintenance Autonome</div>
       </button>
     </nav>
+
+    <div style="padding: 12px 14px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 8px;">Outils Interactifs</div>
+    <div style="display: grid; gap: 8px; padding: 0 4px;">
+      <button class="btn" style="justify-content: flex-start; font-size: 12px;" onclick="openCalculator('trs')">🧮 Calculateur TRS / TRG</button>
+      <button class="btn" style="justify-content: flex-start; font-size: 12px;" onclick="openCalculator('pertes')">⚡ Impact Gains SMED / Micro-arrêts</button>
+    </div>
   </aside>
 
   <main class="main-content" id="main-content">
@@ -4161,6 +4167,32 @@ return Plotly;
           </div>
           <div style="font-size: 12px; min-width: 220px;">
             Gain mensuel estimé : <strong id="sim-gain-eur" class="font-mono text-emerald-400">0 €</strong>
+          </div>
+        </div>
+
+        <!-- MODULE REJOUER : SUIVI JOURNALIER 30 JOURS -->
+        <div class="card" style="margin-top: 20px; border-color: rgba(99, 102, 241, 0.35);">
+          <div class="card-header">
+            <div style="font-size: 15px; font-weight: 800;"><span>⏱️</span> Module « Rejouer » : Suivi Journalier TRS sur 30 Jours</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary" id="btn-replay-oee" onclick="togglePlayOee()">▶ Rejouer</button>
+              <button class="btn" onclick="stepReplayOee(-1)">◀ -1 j</button>
+              <button class="btn" onclick="stepReplayOee(1)">+1 j ▶</button>
+              <button class="btn" onclick="resetReplayOee()">↺ Réinitialiser</button>
+            </div>
+          </div>
+          <div class="control-panel" style="margin-top: 0;">
+            <div class="control-group">
+              <div style="display: flex; justify-content: space-between;">
+                <label style="font-size: 12px; font-weight: bold;">Jour d'exploitation : <span id="replay-oee-day" class="font-mono text-cyan-400">1</span> / 30</label>
+                <span id="replay-oee-trs" class="font-mono text-emerald-400 font-bold" style="font-size: 12px;">TRS = 63.47%</span>
+              </div>
+              <input type="range" id="replay-oee-slider" min="1" max="30" value="1" oninput="setReplayOeeDay(parseInt(this.value))">
+            </div>
+            <div style="font-size: 12px; min-width: 250px; line-height: 1.7;">
+              <div>D : <strong id="replay-oee-d" class="font-mono">--</strong> | P : <strong id="replay-oee-p" class="font-mono">--</strong> | Q : <strong id="replay-oee-q" class="font-mono">--</strong></div>
+              <div>État poste : <strong id="replay-oee-status" class="font-mono text-amber-400">Observation baseline</strong></div>
+            </div>
           </div>
         </div>
       </div>
@@ -4797,6 +4829,128 @@ function initPlotlyCharts() {
     yaxis2: { title: 'MTTR (minutes)', overlaying: 'y', side: 'right' }
   }), { responsive: true, displaylogo: false });
 }
+</script>
+
+<!-- MODAL MINI-CALCULATEURS -->
+<div id="calc-modal" onclick="closeModalOnOutside(event)" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:200; align-items:center; justify-content:center; padding:16px;">
+  <div class="card" style="max-width:480px; width:100%; margin:0;">
+    <div class="card-header">
+      <div id="calc-modal-title" style="font-size:15px; font-weight:800;">🧮 Mini-Calculateur TRS / TRG</div>
+      <button class="btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="calc-modal-body" style="font-size:13px;"></div>
+  </div>
+</div>
+
+<script>
+let replayOeeTimer = null;
+let replayOeePlaying = false;
+
+function setReplayOeeDay(day) {
+  day = Math.max(1, Math.min(30, day));
+  document.getElementById('replay-oee-slider').value = day;
+  document.getElementById('replay-oee-day').textContent = day;
+  const baseD = PAYLOAD.oee.dispo_pct / 100.0;
+  const baseP = PAYLOAD.oee.perf_pct / 100.0;
+  const baseQ = PAYLOAD.oee.qualite_pct / 100.0;
+  const osc = Math.sin(day * 0.55) * 0.025;
+  const trend = day > 20 ? (day - 20) * 0.008 : 0.0;
+  const d = Math.min(0.96, Math.max(0.65, baseD + osc + trend * 0.5));
+  const p = Math.min(0.95, Math.max(0.65, baseP - osc * 0.6 + trend));
+  const q = Math.min(0.995, Math.max(0.94, baseQ + trend * 0.15));
+  const trs = (d * p * q * 100).toFixed(2);
+  document.getElementById('replay-oee-d').textContent = (d * 100).toFixed(1) + '%';
+  document.getElementById('replay-oee-p').textContent = (p * 100).toFixed(1) + '%';
+  document.getElementById('replay-oee-q').textContent = (q * 100).toFixed(1) + '%';
+  document.getElementById('replay-oee-trs').textContent = 'TRS = ' + trs + '%';
+  const st = document.getElementById('replay-oee-status');
+  if (day <= 10) { st.textContent = 'Baseline — Micro-arrêts fréquents'; st.style.color = '#ef4444'; }
+  else if (day <= 20) { st.textContent = 'Chantier SMED & 5S en cours'; st.style.color = '#f59e0b'; }
+  else { st.textContent = 'Stabilisation vers cible 82.9%'; st.style.color = '#10b981'; }
+}
+
+function togglePlayOee() {
+  const btn = document.getElementById('btn-replay-oee');
+  if (replayOeePlaying) {
+    clearInterval(replayOeeTimer);
+    replayOeePlaying = false;
+    btn.textContent = '▶ Rejouer';
+  } else {
+    replayOeePlaying = true;
+    btn.textContent = '⏸ Pause';
+    replayOeeTimer = setInterval(() => {
+      let cur = parseInt(document.getElementById('replay-oee-slider').value);
+      if (cur >= 30) { togglePlayOee(); return; }
+      setReplayOeeDay(cur + 1);
+    }, 350);
+  }
+}
+
+function stepReplayOee(delta) {
+  const cur = parseInt(document.getElementById('replay-oee-slider').value);
+  setReplayOeeDay(cur + delta);
+}
+
+function resetReplayOee() {
+  if (replayOeePlaying) togglePlayOee();
+  setReplayOeeDay(1);
+}
+
+function openCalculator(type) {
+  const modal = document.getElementById('calc-modal');
+  const title = document.getElementById('calc-modal-title');
+  const body = document.getElementById('calc-modal-body');
+  if (type === 'trs') {
+    title.textContent = '🧮 Mini-Calculateur TRS / TRG (AFNOR NF E60-182)';
+    body.innerHTML = `
+      <div style="display:grid; gap:10px;">
+        <label>Temps d'ouverture (h) : <input id="c2-to" type="number" value="500" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Temps requis (h) : <input id="c2-tr" type="number" value="460" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Temps de fonctionnement (h) : <input id="c2-tf" type="number" value="380" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Performance (%) : <input id="c2-p" type="number" value="78.57" step="0.1" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Qualité (%) : <input id="c2-q" type="number" value="97.8" step="0.1" oninput="calcTrsModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <div id="c2-res" style="padding:10px; border-radius:8px; background:var(--card-highlight); font-family:monospace;"></div>
+      </div>`;
+    calcTrsModal();
+  } else {
+    title.textContent = '⚡ Calculateur Impact SMED & Micro-arrêts';
+    body.innerHTML = `
+      <div style="display:grid; gap:10px;">
+        <label>Heures SMED économisées / mois : <input id="c2-smed" type="number" value="24" oninput="calcPertesModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Micro-arrêts réduits (h/mois) : <input id="c2-micro" type="number" value="32" oninput="calcPertesModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Marge horaire (€/h) : <input id="c2-rate" type="number" value="480" oninput="calcPertesModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <div id="c2-pertes-res" style="padding:10px; border-radius:8px; background:var(--card-highlight); font-family:monospace;"></div>
+      </div>`;
+    calcPertesModal();
+  }
+  modal.style.display = 'flex';
+}
+
+function calcTrsModal() {
+  const to = Math.max(1, parseFloat(document.getElementById('c2-to').value) || 500);
+  const tr = Math.max(1, parseFloat(document.getElementById('c2-tr').value) || 460);
+  const tf = Math.max(0, parseFloat(document.getElementById('c2-tf').value) || 380);
+  const p = (parseFloat(document.getElementById('c2-p').value) || 0) / 100.0;
+  const q = (parseFloat(document.getElementById('c2-q').value) || 0) / 100.0;
+  const d = tf / tr;
+  const trs = d * p * q * 100;
+  const trg = (tf / to) * p * q * 100;
+  document.getElementById('c2-res').innerHTML = `Dispo D = ${(d*100).toFixed(2)}%<br><strong>TRS = ${trs.toFixed(2)}%</strong> | TRG = ${trg.toFixed(2)}%`;
+}
+
+function calcPertesModal() {
+  const smed = parseFloat(document.getElementById('c2-smed').value) || 0;
+  const micro = parseFloat(document.getElementById('c2-micro').value) || 0;
+  const rate = parseFloat(document.getElementById('c2-rate').value) || 0;
+  const totalH = smed + micro;
+  const gainEur = totalH * rate;
+  document.getElementById('c2-pertes-res').innerHTML = `Heures productives gagnées : <strong>+${totalH.toFixed(1)} h/mois</strong><br>Valorisation : <strong style="color:#10b981">+${Math.round(gainEur).toLocaleString()} €/mois</strong>`;
+}
+
+function closeModal() { document.getElementById('calc-modal').style.display = 'none'; }
+function closeModalOnOutside(e) { if (e.target.id === 'calc-modal') closeModal(); }
+
+setReplayOeeDay(1);
 </script>
 
 </body>

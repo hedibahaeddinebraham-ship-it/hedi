@@ -3903,6 +3903,12 @@ return Plotly;
         <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">Norme ISO 50006 & Audit ADEME</div>
       </button>
     </nav>
+
+    <div style="padding: 12px 14px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 8px;">Outils Interactifs</div>
+    <div style="display: grid; gap: 8px; padding: 0 4px;">
+      <button class="btn" style="justify-content: flex-start; font-size: 12px;" onclick="openCalculator('fuite')">💨 Calculateur Fuites d'Air</button>
+      <button class="btn" style="justify-content: flex-start; font-size: 12px;" onclick="openCalculator('enpi')">⚡ Calculateur EnPI & ΔP</button>
+    </div>
   </aside>
 
   <main class="main-content" id="main-content">
@@ -4228,6 +4234,32 @@ return Plotly;
 
             </tbody>
           </table>
+        </div>
+
+        <!-- MODULE REJOUER : PROFIL HORAIRE 24H -->
+        <div class="card" style="margin-top: 20px; border-color: rgba(16, 185, 129, 0.35);">
+          <div class="card-header">
+            <div style="font-size: 15px; font-weight: 800;"><span>⏱️</span> Module « Rejouer » : Profil Horaire 24h (Production vs Fuites)</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary" id="btn-replay-air" onclick="togglePlayAir()">▶ Rejouer</button>
+              <button class="btn" onclick="stepReplayAir(-1)">◀ -1 h</button>
+              <button class="btn" onclick="stepReplayAir(1)">+1 h ▶</button>
+              <button class="btn" onclick="resetReplayAir()">↺ Réinitialiser</button>
+            </div>
+          </div>
+          <div class="control-panel" style="margin-top: 0;">
+            <div class="control-group">
+              <div style="display: flex; justify-content: space-between;">
+                <label style="font-size: 12px; font-weight: bold;">Heure de la journée : <span id="replay-air-hour" class="font-mono text-cyan-400">00:00</span></label>
+                <span id="replay-air-kw" class="font-mono text-emerald-400 font-bold" style="font-size: 12px;">Puissance : 48.0 kW</span>
+              </div>
+              <input type="range" id="replay-air-slider" min="0" max="23" value="0" oninput="setReplayAirHour(parseInt(this.value))">
+            </div>
+            <div style="font-size: 12px; min-width: 260px; line-height: 1.7;">
+              <div>Débit total : <strong id="replay-air-flow" class="font-mono">--</strong> Nm³/h | Part fuites : <strong id="replay-air-leak" class="font-mono text-red-400">--</strong></div>
+              <div>Régime centrale : <strong id="replay-air-regime" class="font-mono">--</strong></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -4660,6 +4692,125 @@ function initPlotlyCharts() {
     yaxis: { title: 'Probabilité de survie R(t)' }
   }), { responsive: true, displaylogo: false });
 }
+</script>
+
+<!-- MODAL MINI-CALCULATEURS -->
+<div id="calc-modal" onclick="closeModalOnOutside(event)" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:200; align-items:center; justify-content:center; padding:16px;">
+  <div class="card" style="max-width:480px; width:100%; margin:0;">
+    <div class="card-header">
+      <div id="calc-modal-title" style="font-size:15px; font-weight:800;">💨 Mini-Calculateur Air Comprimé</div>
+      <button class="btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="calc-modal-body" style="font-size:13px;"></div>
+  </div>
+</div>
+
+<script>
+let replayAirTimer = null;
+let replayAirPlaying = false;
+
+function setReplayAirHour(h) {
+  h = Math.max(0, Math.min(23, h));
+  document.getElementById('replay-air-slider').value = h;
+  document.getElementById('replay-air-hour').textContent = String(h).padStart(2, '0') + ':00';
+  const isProd = h >= 6 && h <= 21;
+  const leakFlow = PAYLOAD.base.debit_fuite_nm3_h || 380;
+  const utileFlow = isProd ? Math.round(780 + Math.sin((h - 6) * 0.25) * 180) : 0;
+  const totalFlow = utileFlow + leakFlow;
+  const kw = isProd ? (totalFlow * 0.118).toFixed(1) : '48.0';
+  const leakShare = ((leakFlow / totalFlow) * 100).toFixed(1);
+  document.getElementById('replay-air-flow').textContent = totalFlow;
+  document.getElementById('replay-air-leak').textContent = leakShare + '% (' + Math.round(leakFlow) + ' Nm³/h)';
+  document.getElementById('replay-air-kw').textContent = 'Puissance : ' + kw + ' kW';
+  const reg = document.getElementById('replay-air-regime');
+  if (isProd) {
+    reg.textContent = 'En charge — Production active (8.2 bars)';
+    reg.style.color = '#10b981';
+  } else {
+    reg.textContent = 'Hors production — Fuites pures (48 kW perdus)';
+    reg.style.color = '#ef4444';
+  }
+}
+
+function togglePlayAir() {
+  const btn = document.getElementById('btn-replay-air');
+  if (replayAirPlaying) {
+    clearInterval(replayAirTimer);
+    replayAirPlaying = false;
+    btn.textContent = '▶ Rejouer';
+  } else {
+    replayAirPlaying = true;
+    btn.textContent = '⏸ Pause';
+    replayAirTimer = setInterval(() => {
+      let cur = parseInt(document.getElementById('replay-air-slider').value);
+      if (cur >= 23) { togglePlayAir(); return; }
+      setReplayAirHour(cur + 1);
+    }, 400);
+  }
+}
+
+function stepReplayAir(delta) {
+  const cur = parseInt(document.getElementById('replay-air-slider').value);
+  setReplayAirHour(cur + delta);
+}
+
+function resetReplayAir() {
+  if (replayAirPlaying) togglePlayAir();
+  setReplayAirHour(0);
+}
+
+function openCalculator(type) {
+  const modal = document.getElementById('calc-modal');
+  const title = document.getElementById('calc-modal-title');
+  const body = document.getElementById('calc-modal-body');
+  if (type === 'fuite') {
+    title.textContent = '💨 Calculateur Coût d'une Fuite d'Air (7–8 bars)';
+    body.innerHTML = `
+      <div style="display:grid; gap:10px;">
+        <label>Diamètre équivalent orifice (mm) : <input id="c3-diam" type="number" value="3.0" step="0.5" oninput="calcFuiteModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Pression réseau (bar abs) : <input id="c3-p" type="number" value="8.2" step="0.2" oninput="calcFuiteModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Heures sous pression / an : <input id="c3-h" type="number" value="6500" oninput="calcFuiteModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <div id="c3-res" style="padding:10px; border-radius:8px; background:var(--card-highlight); font-family:monospace;"></div>
+      </div>`;
+    calcFuiteModal();
+  } else {
+    title.textContent = '⚡ Calculateur EnPI & Abaissement ΔP';
+    body.innerHTML = `
+      <div style="display:grid; gap:10px;">
+        <label>Puissance annuelle baseline (kWh/an) : <input id="c3-kwh" type="number" value="936000" oninput="calcEnpiModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Abaissement pression ΔP (bar) : <input id="c3-dp" type="number" value="1.2" step="0.1" oninput="calcEnpiModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <label>Tarif électricité (€/kWh) : <input id="c3-tarif" type="number" value="0.16" step="0.01" oninput="calcEnpiModal()" style="width:100%; padding:6px; background:var(--card-highlight); color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px;"></label>
+        <div id="c3-enpi-res" style="padding:10px; border-radius:8px; background:var(--card-highlight); font-family:monospace;"></div>
+      </div>`;
+    calcEnpiModal();
+  }
+  modal.style.display = 'flex';
+}
+
+function calcFuiteModal() {
+  const d = Math.max(0.5, parseFloat(document.getElementById('c3-diam').value) || 3.0);
+  const p = Math.max(2, parseFloat(document.getElementById('c3-p').value) || 8.2);
+  const h = Math.max(0, parseFloat(document.getElementById('c3-h').value) || 6500);
+  const flow = 0.65 * (d * d) * (p / 7.0) * 6.0;
+  const kwh = flow * 0.118 * h;
+  const eur = kwh * 0.16;
+  document.getElementById('c3-res').innerHTML = `Débit estimé : <strong>${flow.toFixed(1)} Nm³/h</strong><br>Perte annuelle : <strong style="color:#ef4444">${Math.round(kwh).toLocaleString()} kWh/an (${Math.round(eur).toLocaleString()} €)</strong>`;
+}
+
+function calcEnpiModal() {
+  const kwh = parseFloat(document.getElementById('c3-kwh').value) || 0;
+  const dp = Math.max(0, parseFloat(document.getElementById('c3-dp').value) || 0);
+  const tarif = parseFloat(document.getElementById('c3-tarif').value) || 0.16;
+  const pct = Math.min(25, dp * 7.0);
+  const savedKwh = kwh * (pct / 100.0);
+  const savedEur = savedKwh * tarif;
+  document.getElementById('c3-enpi-res').innerHTML = `Gain règle ADEME (~7%/bar) : <strong>-${pct.toFixed(1)} %</strong><br>Économie : <strong style="color:#10b981">${Math.round(savedKwh).toLocaleString()} kWh/an (${Math.round(savedEur).toLocaleString()} €/an)</strong>`;
+}
+
+function closeModal() { document.getElementById('calc-modal').style.display = 'none'; }
+function closeModalOnOutside(e) { if (e.target.id === 'calc-modal') closeModal(); }
+
+setReplayAirHour(0);
 </script>
 
 </body>
