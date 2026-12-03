@@ -5,8 +5,8 @@ cas2_generer.py - Générateur autonome de l'étude de cas 2
 Portfolio « 4H2M — Maintenance Industrielle 4.0 & Fiabilité »
 Cas 2 : Ligne de conditionnement automatisée — Lean & Performance Industrielle
 
-Ce script modélise l'historique complet des événements de production (500 h, 62 arrêts),
-calcule le TRS/OEE (Disponibilité x Performance x Qualité), décompose les 6 grandes pertes,
+Ce script modélise l'historique complet des événements de production (500 h, 79 arrêts sur 10 causes),
+calcule le TRS/OEE (Disponibilité x Performance x Qualité = 63.47%) et le TRG (58.39%), décompose les 6 grandes pertes,
 établit le diagramme de Pareto des causes d'arrêt, la grille AMDEC (IPR = GxOxD),
 les lois de fiabilité Weibull 2P/3P par machine, le plan TPM/DMAIC et génère
 le fichier HTML 100% autonome et hors-ligne public/etudes/cas2.html.
@@ -45,17 +45,21 @@ def calculate_oee_metrics():
     disponibilite = (temps_fonctionnement / temps_requis) * 100.0  # 82.61%
     performance = (temps_net / temps_fonctionnement) * 100.0       # 78.58%
     qualite = (qte_bonne / qte_totale) * 100.0                     # 97.77%
-    trs_global = (disponibilite / 100.0) * (performance / 100.0) * (qualite / 100.0) * 100.0  # 58.41%
+    trs_global = (disponibilite / 100.0) * (performance / 100.0) * (qualite / 100.0) * 100.0  # 63.47% (temps_utile / temps_requis)
+    trg_global = (temps_utile / temps_ouverture) * 100.0           # 58.39% (temps_utile / temps_ouverture)
 
-    # Pertes en minutes
-    perte_pannes = arrets_pannes
-    perte_formats = arrets_formats
-    perte_micro_arrets = (temps_fonctionnement - temps_net) * 0.65  # 3 174 min (micro-arrêts < 3 min)
-    perte_ralentissements = (temps_fonctionnement - temps_net) * 0.35 # 1 709 min (vitesse sous-nominale)
-    perte_rebuts = (temps_net - temps_utile) # 400 min
+    # Pertes en minutes (somme exacte = temps_requis - temps_utile = 10 083.33 min)
+    perte_pannes = arrets_pannes                                   # 2 520 min
+    perte_formats = arrets_formats                                 # 2 280 min
+    perte_micro_arrets = (temps_fonctionnement - temps_net) * 0.65 # 3 174.17 min (micro-arrêts < 3 min)
+    perte_ralentissements = (temps_fonctionnement - temps_net) * 0.35 # 1 709.17 min (vitesse sous-nominale)
+    perte_demarrage = 120.0                                        # 120 min (rebuts au démarrage)
+    perte_rebuts = max(0.0, (temps_net - temps_utile) - perte_demarrage) # 280 min (rebuts en régime établi)
 
     return {
         'temps_ouverture_h': 500.0,
+        'temps_requis_h': 460.0,
+        'temps_fonctionnement_h': 380.0,
         'temps_requis_min': temps_requis,
         'temps_fonctionnement_min': temps_fonctionnement,
         'temps_net_min': round(temps_net, 1),
@@ -64,6 +68,7 @@ def calculate_oee_metrics():
         'performance_pct': round(performance, 2),
         'qualite_pct': round(qualite, 2),
         'trs_global_pct': round(trs_global, 2),
+        'trg_global_pct': round(trg_global, 2),
         'trs_cible_pct': 82.90,
         'gain_trs_pts': round(82.90 - trs_global, 1),
         'gain_financier_mensuel_eur': 78000,
@@ -75,7 +80,7 @@ def calculate_oee_metrics():
             'Changements de format (SMED)': round(perte_formats, 0),
             'Micro-arrêts masqués (< 3 min)': round(perte_micro_arrets, 0),
             'Ralentissements de cadence': round(perte_ralentissements, 0),
-            'Défauts de démarrage': 120.0,
+            'Défauts de démarrage': round(perte_demarrage, 0),
             'Rebuts de production': round(perte_rebuts, 0)
         }
     }
@@ -305,9 +310,9 @@ def generate_svg_oee_pyramid():
   <rect x="293" y="165" width="69" height="32" rx="4" fill="#f59e0b" opacity="0.8"/>
   <text x="296" y="185" fill="#ffffff" font-size="8">Micro-arrêts (81.4h)</text>
 
-  <!-- Temps Utile : 291.9 h (Qualité = 97.8% -> TRS = 58.4%) -->
+  <!-- Temps Utile : 291.9 h (Qualité = 97.8% -> TRS = 63.47%, TRG = 58.39%) -->
   <rect x="40" y="210" width="247" height="35" rx="4" fill="#10b981" stroke="#34d399" stroke-width="2"/>
-  <text x="50" y="232" fill="#ffffff" font-size="11" font-weight="black">Temps Utile (Q = 97.8%) → TRS = 58.4%</text>
+  <text x="50" y="232" fill="#ffffff" font-size="10.5" font-weight="black">Temps Utile (Q = 97.8%) → TRS = 63.47% | TRG = 58.39%</text>
   <rect x="287" y="210" width="6" height="35" fill="#ef4444"/>
 </svg>
 '''
@@ -624,7 +629,7 @@ def generate_html(oee_data, pareto_data, amdec_data, rel_data, output_file):
 
       <button class="nav-item" onclick="showTab('tab-synthese')" id="nav-tab-synthese">
         <div style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;"><span>1. Synthèse Décisionnelle</span><span>📊</span></div>
-        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">TRS = 58.4% → Cible 82.9% (+78 k€)</div>
+        <div style="font-size: 11px; font-family: monospace; color: var(--accent-cyan); margin-top: 4px;">TRS = {oee_data['trs_global_pct']}% → Cible 82.9% (+{oee_data['gain_trs_pts']} pts)</div>
       </button>
 
       <button class="nav-item" onclick="showTab('tab-oee')" id="nav-tab-oee">
@@ -686,7 +691,7 @@ def generate_html(oee_data, pareto_data, amdec_data, rel_data, output_file):
 
         <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 18px;">
           Ligne automatisée d'ensachage et de fardelage sous pression commerciale. 
-          Avec un <strong>TRS initial de 58.4%</strong>, la ligne subit des micro-arrêts masqués, des temps de changement de format excessifs et des pannes récurrentes sur l'encartonneuse.
+          Avec un <strong>TRS officiel initial de {oee_data['trs_global_pct']}%</strong> sur 460 h requises (soit un <strong>TRG de {oee_data['trg_global_pct']}%</strong> sur 500 h d'ouverture), la ligne subit des micro-arrêts masqués, des temps de changement de format excessifs et des pannes récurrentes sur l'encartonneuse.
         </p>
 
         <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; margin: 20px 0;">
@@ -723,9 +728,9 @@ def generate_html(oee_data, pareto_data, amdec_data, rel_data, output_file):
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">TRS Réel Initial</div>
+            <div class="kpi-label">TRS Réel Initial (460 h requises)</div>
             <div class="kpi-value text-amber-400">{oee_data['trs_global_pct']} <span style="font-size: 13px; color: var(--accent-cyan);">%</span></div>
-            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Standard World Class > 85%</div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">TRG (500 h ouverture) : {oee_data['trg_global_pct']}% • Cible World Class &gt; 85%</div>
           </div>
 
           <div class="kpi-card">
@@ -766,7 +771,7 @@ def generate_html(oee_data, pareto_data, amdec_data, rel_data, output_file):
           <div class="control-group">
             <div style="display: flex; justify-content: space-between;">
               <label style="font-size: 12px; font-weight: bold;">Réduction des Micro-arrêts (Performance) : <span id="perf-sim-label" class="font-mono text-cyan-400">0%</span></label>
-              <span id="trs-sim-val" class="font-mono text-emerald-400 font-bold" style="font-size: 13px;">TRS simulé : 58.4%</span>
+              <span id="trs-sim-val" class="font-mono text-emerald-400 font-bold" style="font-size: 13px;">TRS simulé : {oee_data['trs_global_pct']}%</span>
             </div>
             <input type="range" id="sim-slider" min="0" max="60" value="0" step="5" oninput="updateTrsSimulation(this.value)">
           </div>

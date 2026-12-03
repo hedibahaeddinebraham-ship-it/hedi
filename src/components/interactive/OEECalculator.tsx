@@ -1,70 +1,44 @@
 import React, { useState, useMemo } from 'react';
-import { Gauge, Calculator, AlertTriangle, TrendingUp, DollarSign, RotateCcw } from 'lucide-react';
+import { DollarSign, RotateCcw } from 'lucide-react';
+import { CAS2_OEE_DEFAULTS, computeOEEMetrics } from '../../utils/oeeMetrics';
 
 export const OEECalculator: React.FC = () => {
   // Inputs in hours
-  const [openingHours, setOpeningHours] = useState<number>(500); // 500h
-  const [plannedStops, setPlannedStops] = useState<number>(40); // 40h
-  const [breakdownHours, setBreakdownHours] = useState<number>(42); // 42h
-  const [changeoverHours, setChangeoverHours] = useState<number>(38); // 38h
+  const [openingHours, setOpeningHours] = useState<number>(CAS2_OEE_DEFAULTS.openingHours);
+  const [plannedStops, setPlannedStops] = useState<number>(CAS2_OEE_DEFAULTS.plannedStops);
+  const [breakdownHours, setBreakdownHours] = useState<number>(CAS2_OEE_DEFAULTS.breakdownHours);
+  const [changeoverHours, setChangeoverHours] = useState<number>(CAS2_OEE_DEFAULTS.changeoverHours);
   // Production inputs
-  const [nominalCadence, setNominalCadence] = useState<number>(120); // 120 pcs/min -> 7200 pcs/h
-  const [totalProduced, setTotalProduced] = useState<number>(2150000); // pieces
-  const [scrapPieces, setScrapPieces] = useState<number>(48000); // pieces
-  const [hourlyCost, setHourlyCost] = useState<number>(450); // 450 €/h
+  const [nominalCadence, setNominalCadence] = useState<number>(CAS2_OEE_DEFAULTS.nominalCadencePerMin);
+  const [totalProduced, setTotalProduced] = useState<number>(CAS2_OEE_DEFAULTS.totalProduced);
+  const [scrapPieces, setScrapPieces] = useState<number>(CAS2_OEE_DEFAULTS.scrapPieces);
+  const [hourlyCost, setHourlyCost] = useState<number>(CAS2_OEE_DEFAULTS.hourlyCost);
 
   // Calculations
-  const calculations = useMemo(() => {
-    const requiredHours = Math.max(openingHours - plannedStops, 1);
-    const operatingHours = Math.max(requiredHours - (breakdownHours + changeoverHours), 0);
-    const availabilityRate = (operatingHours / requiredHours) * 100;
-
-    // Performance
-    const nominalPerHour = nominalCadence * 60;
-    const netOperatingHours = totalProduced / nominalPerHour;
-    const performanceRate = operatingHours > 0 ? Math.min((netOperatingHours / operatingHours) * 100, 100) : 0;
-
-    // Quality
-    const goodPieces = Math.max(totalProduced - scrapPieces, 0);
-    const qualityRate = totalProduced > 0 ? (goodPieces / totalProduced) * 100 : 0;
-
-    // OEE / TRS
-    const oee = (availabilityRate / 100) * (performanceRate / 100) * (qualityRate / 100) * 100;
-
-    // Financial losses
-    const breakdownCost = breakdownHours * hourlyCost;
-    const changeoverCost = changeoverHours * hourlyCost;
-    const slowSpeedHours = Math.max(operatingHours - netOperatingHours, 0);
-    const slowSpeedCost = slowSpeedHours * hourlyCost;
-    const scrapHours = scrapPieces / nominalPerHour;
-    const scrapCost = scrapHours * hourlyCost;
-    const totalLostEuros = breakdownCost + changeoverCost + slowSpeedCost + scrapCost;
-
-    return {
-      requiredHours,
-      operatingHours,
-      availabilityRate: +availabilityRate.toFixed(1),
-      performanceRate: +performanceRate.toFixed(1),
-      qualityRate: +qualityRate.toFixed(1),
-      oee: +oee.toFixed(1),
-      breakdownCost,
-      changeoverCost,
-      slowSpeedHours: +slowSpeedHours.toFixed(1),
-      slowSpeedCost,
-      scrapCost,
-      totalLostEuros: Math.round(totalLostEuros)
-    };
-  }, [openingHours, plannedStops, breakdownHours, changeoverHours, nominalCadence, totalProduced, scrapPieces, hourlyCost]);
+  const calculations = useMemo(
+    () =>
+      computeOEEMetrics({
+        openingHours,
+        plannedStops,
+        breakdownHours,
+        changeoverHours,
+        nominalCadencePerMin: nominalCadence,
+        totalProduced,
+        scrapPieces,
+        hourlyCost,
+      }),
+    [openingHours, plannedStops, breakdownHours, changeoverHours, nominalCadence, totalProduced, scrapPieces, hourlyCost]
+  );
 
   const resetToCaseStudy = () => {
-    setOpeningHours(500);
-    setPlannedStops(40);
-    setBreakdownHours(42);
-    setChangeoverHours(38);
-    setNominalCadence(120);
-    setTotalProduced(2150000);
-    setScrapPieces(48000);
-    setHourlyCost(450);
+    setOpeningHours(CAS2_OEE_DEFAULTS.openingHours);
+    setPlannedStops(CAS2_OEE_DEFAULTS.plannedStops);
+    setBreakdownHours(CAS2_OEE_DEFAULTS.breakdownHours);
+    setChangeoverHours(CAS2_OEE_DEFAULTS.changeoverHours);
+    setNominalCadence(CAS2_OEE_DEFAULTS.nominalCadencePerMin);
+    setTotalProduced(CAS2_OEE_DEFAULTS.totalProduced);
+    setScrapPieces(CAS2_OEE_DEFAULTS.scrapPieces);
+    setHourlyCost(CAS2_OEE_DEFAULTS.hourlyCost);
   };
 
   return (
@@ -72,7 +46,7 @@ export const OEECalculator: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-5">
         <div>
           <span className="text-xs font-mono uppercase text-cyan-400 font-semibold tracking-wider">
-            Norme AFNOR NF B05-411 & JIPM
+            Norme AFNOR NF E60-182 & JIPM
           </span>
           <h4 className="text-lg font-bold text-white mt-0.5">
             Calculateur Interactif du TRS / OEE (Disponibilité × Performance × Qualité)
@@ -127,14 +101,14 @@ export const OEECalculator: React.FC = () => {
 
         {/* Global TRS Card */}
         <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-950 via-slate-950 to-indigo-950 border border-cyan-400/50 text-center shadow-lg relative">
-          <span className="text-[10px] font-mono uppercase text-cyan-300 block font-bold">TRS / OEE GLOBAL</span>
+          <span className="text-[10px] font-mono uppercase text-cyan-300 block font-bold">TRS / OEE (Temps Requis)</span>
           <span className={`text-3xl font-extrabold font-mono mt-1 block ${
-            calculations.oee >= 85 ? 'text-emerald-400' : calculations.oee >= 70 ? 'text-cyan-300' : 'text-amber-400'
+            calculations.trs >= 85 ? 'text-emerald-400' : calculations.trs >= 70 ? 'text-cyan-300' : 'text-amber-400'
           }`}>
-            {calculations.oee} %
+            {calculations.trs} %
           </span>
           <span className="text-[10px] text-cyan-200/80 font-mono mt-0.5 block">
-            {calculations.oee >= 85 ? 'Classe Mondiale (World Class)' : calculations.oee >= 65 ? 'Performance Moyenne' : 'Zone Critique'}
+            TRG ({openingHours}h) : {calculations.trg} %
           </span>
         </div>
       </div>

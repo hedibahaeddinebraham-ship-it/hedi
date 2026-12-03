@@ -76,7 +76,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
     category: 'Lean & Performance Industrielle',
     equipment: 'Ligne automatisée d’ensachage et de fardelage agroalimentaire (cadence nominale 120 paquets/min)',
     industrialContext: 'Ligne principale sous pression commerciale avec saturation des capacités en 3x8. La direction exige une hausse de capacité sans investissement lourd (CAPEX).',
-    problemStatement: 'Un TRS réel mesuré à seulement 58.4% sur le mois de référence, causé par une multitude de micro-arrêts masqués, des temps de changement de format excessifs et des pannes récurrentes du pousseur pneumatique.',
+    problemStatement: 'Un TRS réel mesuré à 63.47% sur le temps requis (soit un TRG de 58.39% sur le temps d’ouverture total de 500 h), pénalisé par une multitude de micro-arrêts masqués, des temps de changement de format excessifs et des pannes récurrentes du pousseur pneumatique.',
     datasetSource: {
       name: 'MES Production Logs & TIA Automation Telemetry Testbed',
       organization: 'JIPM (Japan Institute of Plant Maintenance) & Standard MES ISO 22400-2',
@@ -123,16 +123,22 @@ export const CASE_STUDIES: CaseStudyData[] = [
         explanation: 'Défauts de soudure thermique et paquets mal éjectés lors des redémarrages.'
       },
       {
-        label: 'TRS Initial Global',
-        formula: 'TRS = D × P × Q = 82,61% × 78,58% × 97,77%',
-        result: '58.4%',
-        explanation: 'Performance industrielle insatisfaisante comparée aux standards World Class (> 85%).'
+        label: 'TRS Initial Global (Temps Requis 460 h)',
+        formula: 'TRS = D × P × Q = 82,61% × 78,58% × 97,77% = 17 516,7 / 27 600',
+        result: '63.47%',
+        explanation: 'Taux de Rendement Synthétique sur le temps requis (460 h), inférieur au standard World Class (> 85%).'
+      },
+      {
+        label: 'TRG Initial Global (Temps d’Ouverture 500 h)',
+        formula: 'TRG = Temps Utile / Temps d’Ouverture = 17 516,7 / 30 000',
+        result: '58.39%',
+        explanation: 'Taux de Rendement Global incluant les 40 h d’arrêts planifiés (nettoyage et pauses).'
       },
       {
         label: 'Gain post-amélioration TPM (TRS cible)',
         formula: 'TRS_cible = 91% × 92% × 99%',
-        result: '82.9% (+24.5 points)',
-        explanation: 'Représente 520 000 paquets supplémentaires par mois à capacité constante, soit 78 000 € de marge nette additionnelle.'
+        result: '82.9% (+19.4 points)',
+        explanation: 'Représente ~536 000 paquets conformes supplémentaires par mois à capacité constante (~78 000 € de marge nette additionnelle).'
       }
     ],
     chartType: 'ParetoAndOEE',
