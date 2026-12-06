@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bot, X, Send, Sparkles, Copy, Check, ExternalLink } from 'lucide-react';
 import { ask4H2MAI, type AILang, type AILevel, type AICitation } from '../../utils/aiClient';
+import { readAIConfig, writeAIConfig } from '../../utils/aiStorage';
 import { MarkdownMathRenderer } from './MarkdownMathRenderer';
 
 interface Message {
@@ -20,10 +21,11 @@ const INITIAL_SUGGESTIONS = [
 ];
 
 export const AIAssistantWidget: React.FC = () => {
-  const [open, setOpen] = useState(false);
+  const initialCfg = readAIConfig();
+  const [open, setOpen] = useState<boolean>(initialCfg.widgetOpen);
   const [input, setInput] = useState('');
-  const [level, setLevel] = useState<AILevel>('technicien');
-  const [lang, setLang] = useState<AILang>('fr');
+  const [level, setLevel] = useState<AILevel>(initialCfg.level);
+  const [lang, setLang] = useState<AILang>(initialCfg.lang);
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
@@ -38,10 +40,39 @@ export const AIAssistantWidget: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const handleOpen = () => setOpen(true);
+    const handleOpen = () => {
+      setOpen(true);
+      writeAIConfig({ widgetOpen: true });
+    };
+    const handleConfigSync = (e: Event) => {
+      const cfg = (e as CustomEvent<{ level: AILevel; lang: AILang }>).detail;
+      if (cfg) {
+        setLevel(cfg.level);
+        setLang(cfg.lang);
+      }
+    };
     window.addEventListener('open-4h2m-ai', handleOpen);
-    return () => window.removeEventListener('open-4h2m-ai', handleOpen);
+    window.addEventListener('4h2m-ai-config-changed', handleConfigSync);
+    return () => {
+      window.removeEventListener('open-4h2m-ai', handleOpen);
+      window.removeEventListener('4h2m-ai-config-changed', handleConfigSync);
+    };
   }, []);
+
+  const updateOpen = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    writeAIConfig({ widgetOpen: nextOpen });
+  };
+
+  const updateLevel = (nextLevel: AILevel) => {
+    setLevel(nextLevel);
+    writeAIConfig({ level: nextLevel });
+  };
+
+  const updateLang = (nextLang: AILang) => {
+    setLang(nextLang);
+    writeAIConfig({ lang: nextLang });
+  };
 
   const sendMessage = async (textToSend?: string) => {
     const q = (textToSend ?? input).trim();
@@ -79,7 +110,7 @@ export const AIAssistantWidget: React.FC = () => {
     <>
       <button
         type="button"
-        onClick={() => setOpen(prev => !prev)}
+        onClick={() => updateOpen(!open)}
         aria-label="Ouvrir 4H2M AI"
         className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-xl border border-cyan-400/50 transition"
       >
@@ -101,7 +132,7 @@ export const AIAssistantWidget: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setOpen(false);
+                  updateOpen(false);
                   navigate('/ai-assistant');
                 }}
                 title="Ouvrir en pleine page"
@@ -109,7 +140,7 @@ export const AIAssistantWidget: React.FC = () => {
               >
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Fermer 4H2M AI" className="p-1 text-slate-400 hover:text-white">
+              <button type="button" onClick={() => updateOpen(false)} aria-label="Fermer 4H2M AI" className="p-1 text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -119,7 +150,7 @@ export const AIAssistantWidget: React.FC = () => {
             <select
               aria-label="Niveau d'explication"
               value={level}
-              onChange={e => setLevel(e.target.value as AILevel)}
+              onChange={e => updateLevel(e.target.value as AILevel)}
               className="bg-slate-800 text-slate-200 rounded px-2 py-1 border border-slate-700"
             >
               <option value="debutant">Niveau : Débutant</option>
@@ -129,7 +160,7 @@ export const AIAssistantWidget: React.FC = () => {
             <select
               aria-label="Langue"
               value={lang}
-              onChange={e => setLang(e.target.value as AILang)}
+              onChange={e => updateLang(e.target.value as AILang)}
               className="bg-slate-800 text-slate-200 rounded px-2 py-1 border border-slate-700"
             >
               <option value="fr">FR</option>

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Bot, Send, Sparkles, ShieldCheck } from 'lucide-react';
 import { ask4H2MAI, type AILang, type AILevel, type AICitation } from '../utils/aiClient';
+import { readAIConfig, writeAIConfig } from '../utils/aiStorage';
 import { MarkdownMathRenderer } from '../components/ai/MarkdownMathRenderer';
 
 interface ChatTurn {
@@ -21,10 +22,23 @@ const WELCOME_TEXT =
   '- **Le glossaire FR/EN** (`/glossaire`) et **les normes vérifiées** (`/bibliographie`).';
 
 export const AIAssistant: React.FC = () => {
+  const initialCfg = readAIConfig();
   const [input, setInput] = useState('');
-  const [level, setLevel] = useState<AILevel>('ingenieur');
-  const [lang, setLang] = useState<AILang>('fr');
+  const [level, setLevel] = useState<AILevel>(initialCfg.level);
+  const [lang, setLang] = useState<AILang>(initialCfg.lang);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const handleConfigSync = (e: Event) => {
+      const cfg = (e as CustomEvent<{ level: AILevel; lang: AILang }>).detail;
+      if (cfg) {
+        setLevel(cfg.level);
+        setLang(cfg.lang);
+      }
+    };
+    window.addEventListener('4h2m-ai-config-changed', handleConfigSync);
+    return () => window.removeEventListener('4h2m-ai-config-changed', handleConfigSync);
+  }, []);
   const [turns, setTurns] = useState<ChatTurn[]>([
     {
       id: 'init',
@@ -75,12 +89,30 @@ export const AIAssistant: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <select aria-label="Niveau" value={level} onChange={e => setLevel(e.target.value as AILevel)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200">
+          <select
+            aria-label="Niveau"
+            value={level}
+            onChange={e => {
+              const v = e.target.value as AILevel;
+              setLevel(v);
+              writeAIConfig({ level: v });
+            }}
+            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200"
+          >
             <option value="debutant">Niveau : Débutant</option>
             <option value="technicien">Niveau : Technicien</option>
             <option value="ingenieur">Niveau : Ingénieur</option>
           </select>
-          <select aria-label="Langue" value={lang} onChange={e => setLang(e.target.value as AILang)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200">
+          <select
+            aria-label="Langue"
+            value={lang}
+            onChange={e => {
+              const v = e.target.value as AILang;
+              setLang(v);
+              writeAIConfig({ lang: v });
+            }}
+            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200"
+          >
             <option value="fr">Français</option>
             <option value="en">English</option>
             <option value="ar">العربية</option>

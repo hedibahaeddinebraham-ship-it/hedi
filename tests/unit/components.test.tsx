@@ -9,6 +9,7 @@ import { EnergySavingsCalculator } from '../../src/components/interactive/Energy
 import { Bibliographie } from '../../src/pages/Bibliographie';
 import { GlobalSearchModal } from '../../src/components/common/GlobalSearchModal';
 import { AIAssistantWidget } from '../../src/components/ai/AIAssistantWidget';
+import { AI_CONFIG_KEY } from '../../src/utils/aiStorage';
 import { CMMS } from '../../src/pages/CMMS';
 import { FirstVisitModal, FIRST_VISIT_KEY } from '../../src/components/common/FirstVisitModal';
 import { Footer } from '../../src/components/layout/Footer';
@@ -110,5 +111,38 @@ describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
     fireEvent.change(input, { target: { value: 'Vérifier capteur IEPE' } });
     fireEvent.submit(input.closest('form')!);
     expect(screen.getByText('Vérifier capteur IEPE')).toBeInTheDocument();
+  });
+
+  it('AIAssistantWidget persists level, lang, and open state across page refreshes', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <AIAssistantWidget />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Ouvrir 4H2M AI/i }));
+    fireEvent.change(screen.getByLabelText(/Niveau d'explication/i), {
+      target: { value: 'ingenieur' },
+    });
+    fireEvent.change(screen.getByLabelText(/Langue/i), {
+      target: { value: 'en' },
+    });
+
+    const saved = JSON.parse(localStorage.getItem(AI_CONFIG_KEY) || '{}');
+    expect(saved).toEqual({
+      level: 'ingenieur',
+      lang: 'en',
+      widgetOpen: true,
+    });
+
+    unmount();
+    render(
+      <MemoryRouter>
+        <AIAssistantWidget />
+      </MemoryRouter>
+    );
+
+    expect((screen.getByLabelText(/Niveau d'explication/i) as HTMLSelectElement).value).toBe('ingenieur');
+    expect((screen.getByLabelText(/Langue/i) as HTMLSelectElement).value).toBe('en');
   });
 });
