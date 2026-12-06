@@ -51,6 +51,7 @@ SITE_MAP = [
     ("/ai-assistant", "4H2M AI — Assistant Scientifique RAG", "Interface conversationnelle complète avec niveaux (Débutant/Technicien/Ingénieur), FR/EN/AR, formules KaTeX et citations."),
     ("/glossaire", "Glossaire Technique Bilingue FR/EN", "29 termes et acronymes normés avec définitions, normes de référence et formules mathématiques."),
     ("/bibliographie", "Bibliographie & Normes Scientifiques", "20 références officielles ISO, IEC, AFNOR, IEEE, NASA avec DOI et liens vérifiés."),
+    ("/createurs", "Les créateurs du projet — Équipe 4H2M", "Réalisé par 6 étudiants en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse : Hanin Harbeoui, Hedi Baha Eddine Brahem, Haroun Benbli, Hsan Mokni, Mohamed Aziz Ammari et Mohamed Bouriga."),
 ]
 
 CALCULATORS_SPEC = [
@@ -192,6 +193,42 @@ def build_chunks() -> List[Dict[str, Any]]:
                 keywords=[route.strip("/"), title],
             )
         )
+
+    # 1b. Fiche dédiée « Les créateurs du projet »
+    chunks.append(
+        make_chunk(
+            "creators-team-4h2m",
+            "Les créateurs du portfolio 4H2M — Équipe 5ème année EA (École Polytechnique de Sousse)",
+            "src/data/creators.ts",
+            "/createurs",
+            "Équipe 4H2M",
+            "creators",
+            (
+                "Ce portfolio scientifique et industriel 4H2M (Maintenance 4.0) a été créé et réalisé par six étudiants "
+                "en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse, répartis en 3 binômes : "
+                "Binôme 1 : Hanin Harbeoui et Hedi Baha Eddine Brahem ; "
+                "Binôme 2 : Haroun Benbli et Hsan Mokni ; "
+                "Binôme 3 : Mohamed Aziz Ammari et Mohamed Bouriga."
+            ),
+            keywords=[
+                "createurs",
+                "equipe",
+                "team",
+                "auteurs",
+                "etudiants",
+                "polytechnique",
+                "sousse",
+                "5eme annee",
+                "ea",
+                "Hanin Harbeoui",
+                "Hedi Baha Eddine Brahem",
+                "Haroun Benbli",
+                "Hsan Mokni",
+                "Mohamed Aziz Ammari",
+                "Mohamed Bouriga",
+            ],
+        )
+    )
 
     # 2. Modules scientifiques (src/data/scientificModulesData.ts)
     modules_iter = data["modules"].values() if isinstance(data["modules"], dict) else data["modules"]

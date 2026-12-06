@@ -28,6 +28,7 @@ SYNONYM_GROUPS: List[List[str]] = [
     ["lean", "tpm", "rcm", "dmaic", "pareto", "ishikawa", "5s", "smed"],
     ["calculateur", "calculateurs", "simulateur", "simulateurs", "calculator", "formula", "formule"],
     ["carte", "site", "sitemap", "navigation", "pages", "routes", "modules"],
+    ["createur", "createurs", "equipe", "team", "auteur", "auteurs", "etudiants", "polytechnique", "sousse"],
 ]
 
 SYNONYM_MAP: Dict[str, List[str]] = {}
@@ -46,6 +47,8 @@ DOMAIN_HINTS: List[str] = sorted(
             "bibliographie", "etude", "cas", "module", "capteur", "thermographie",
             "ultrason", "moteur", "ie1", "ie2", "ie3", "ie4", "vfd", "rmse", "kmeans",
             "gradient", "norme", "standard", "simule", "simulation", "nasa", "hi",
+            "portfolio", "cree", "realise", "hanin", "hedi", "haroun", "hsan", "mohamed",
+            "harbeoui", "brahem", "benbli", "mokni", "ammari", "bouriga", "creator", "creators",
         ]
     )
 )
@@ -144,6 +147,9 @@ class LocalRAGIndex:
             cat_boosts.extend(["formula", "calculation", "calculator", "case-metrics"])
         if any(w in q_norm for w in ["carte", "sitemap", "pages", "navigation", "trouve"]):
             cat_boosts.append("sitemap")
+        if any(w in q_norm for w in ["createur", "equipe", "team", "auteur", "polytechnique", "sousse", "cree", "realise"]):
+            route_boosts.append("/createurs")
+            cat_boosts.append("creators")
         return mod_boosts, route_boosts, cat_boosts
 
     def search_with_scores(

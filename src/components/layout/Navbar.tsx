@@ -12,7 +12,8 @@ import {
   Compass, 
   Sliders, 
   HeartPulse, 
-  Zap 
+  Zap,
+  Users
 } from 'lucide-react';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { useFavorites } from '../../context/FavoritesContext';
@@ -205,6 +206,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, onOpenFavorites })
             )}
           </button>
 
+          {/* Creators / Team Button */}
+          <Link
+            to="/createurs"
+            aria-label="Les créateurs / The team"
+            title="Les créateurs / The team"
+            className={`p-2 rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+              isActive('/createurs')
+                ? 'bg-cyan-950/80 text-cyan-300 border-cyan-500/60'
+                : 'bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-cyan-400 border-slate-700/80'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+          </Link>
+
           {/* Theme Toggle Button */}
           <ThemeToggle />
 
@@ -271,6 +286,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, onOpenFavorites })
               className="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
             >
               Sources & Bibliographie
+            </Link>
+            <Link
+              to="/createurs"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            >
+              <Users className="w-4 h-4 text-cyan-400" />
+              <span>Les créateurs / The team</span>
             </Link>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, Bot, Compass, X, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Sparkles, Bot, Compass, X, ShieldCheck, Users } from 'lucide-react';
 
 export const FIRST_VISIT_KEY = '4h2m_first_visit_seen';
 
@@ -36,6 +37,8 @@ const COPY = {
     aiTitle: 'Assistant 4H2M AI intégré',
     aiDesc: '« Posez-moi vos questions sur n’importe quelle section » — formules pas à pas, comparatifs et citations cliquables.',
     transparency: 'Transparence : les Cas 1 à 3 utilisent des simulations représentatives ; seul le Cas 4 exploite les données réelles NASA C-MAPSS.',
+    teamLine: 'Réalisé par des étudiants de 5ème année EA, École Polytechnique de Sousse',
+    teamLink: 'Découvrir les créateurs',
     startTour: 'Démarrer la visite',
     explore: 'Explorer le site',
     dontShow: 'Ne plus afficher',
@@ -52,6 +55,8 @@ const COPY = {
     aiTitle: 'Built-in 4H2M AI Assistant',
     aiDesc: '“Ask me anything about any section” — step-by-step calculations, comparisons, and clickable internal sources.',
     transparency: 'Transparency: Cases 1–3 rely on representative simulations; Case 4 uses real NASA C-MAPSS data.',
+    teamLine: 'Created by 5th-year EA students, École Polytechnique de Sousse',
+    teamLink: 'Meet the team',
     startTour: 'Start the tour',
     explore: 'Explore the site',
     dontShow: 'Do not show again',
@@ -177,6 +182,20 @@ export const FirstVisitModal: React.FC = () => {
         <div className="flex items-start gap-2 text-[11px] text-amber-300">
           <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{t.transparency}</span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2">
+          <span className="flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <span>{t.teamLine}</span>
+          </span>
+          <Link
+            to="/createurs"
+            onClick={() => closeModal(false)}
+            className="text-cyan-400 hover:text-cyan-300 font-semibold underline underline-offset-2"
+          >
+            {t.teamLink}
+          </Link>
         </div>
 
         <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">

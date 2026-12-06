@@ -13,6 +13,7 @@ import { AI_CONFIG_KEY } from '../../src/utils/aiStorage';
 import { CMMS } from '../../src/pages/CMMS';
 import { FirstVisitModal, FIRST_VISIT_KEY } from '../../src/components/common/FirstVisitModal';
 import { Footer } from '../../src/components/layout/Footer';
+import { Createurs } from '../../src/pages/Createurs';
 
 describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
   beforeEach(() => {
@@ -144,5 +145,25 @@ describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
 
     expect((screen.getByLabelText(/Niveau d'explication/i) as HTMLSelectElement).value).toBe('ingenieur');
     expect((screen.getByLabelText(/Langue/i) as HTMLSelectElement).value).toBe('en');
+  });
+
+  it('Createurs page renders all 6 student names with exact spelling', () => {
+    render(
+      <MemoryRouter>
+        <Createurs />
+      </MemoryRouter>
+    );
+
+    const expectedNames = [
+      'Hanin Harbeoui',
+      'Hedi Baha Eddine Brahem',
+      'Haroun Benbli',
+      'Hsan Mokni',
+      'Mohamed Aziz Ammari',
+      'Mohamed Bouriga',
+    ];
+    for (const name of expectedNames) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
   });
 });

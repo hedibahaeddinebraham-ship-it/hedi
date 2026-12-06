@@ -6,7 +6,7 @@ test.describe('4H2M Portfolio E2E (Desktop & Mobile)', () => {
     page.on('pageerror', err => errors.push(err.message));
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/hedi/');
 
     // Première visite : modale visible -> Démarrer la visite -> ouvre 4H2M AI
     const dialog = page.getByRole('dialog');
@@ -32,12 +32,26 @@ test.describe('4H2M Portfolio E2E (Desktop & Mobile)', () => {
     await page.keyboard.press('Escape');
 
     // Navigate to Case Studies and verify iframe loads
-    await page.goto('/etudes-de-cas#case-oee-line');
+    await page.goto('/hedi/etudes-de-cas#case-oee-line');
     await expect(page.locator('iframe')).toBeVisible();
+
+    // Navigate to Creators via Navbar Users icon and verify all 6 names
+    await page.getByRole('link', { name: /Les créateurs/i }).first().click();
+    await expect(page).toHaveURL(/\/createurs/);
+    for (const name of [
+      'Hanin Harbeoui',
+      'Hedi Baha Eddine Brahem',
+      'Haroun Benbli',
+      'Hsan Mokni',
+      'Mohamed Aziz Ammari',
+      'Mohamed Bouriga',
+    ]) {
+      await expect(page.getByText(name)).toBeVisible();
+    }
 
     // Mobile viewport check
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/calculateurs');
+    await page.goto('/hedi/calculateurs');
     await expect(page.locator('h1')).toBeVisible();
 
     expect(errors).toEqual([]);

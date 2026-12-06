@@ -118,6 +118,11 @@ export const Footer: React.FC = () => {
               </Link>
             </li>
             <li>
+              <Link to="/createurs" className="hover:text-cyan-400 transition">
+                Créateurs
+              </Link>
+            </li>
+            <li>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('open-4h2m-welcome'))}

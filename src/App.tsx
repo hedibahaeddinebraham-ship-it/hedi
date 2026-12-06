@@ -24,6 +24,7 @@ const EtudesDeCas = lazy(() => import('./pages/EtudesDeCas').then(m => ({ defaul
 const Bibliographie = lazy(() => import('./pages/Bibliographie').then(m => ({ default: m.Bibliographie })));
 const AIAssistant = lazy(() => import('./pages/AIAssistant').then(m => ({ default: m.AIAssistant })));
 const CMMS = lazy(() => import('./pages/CMMS').then(m => ({ default: m.CMMS })));
+const Createurs = lazy(() => import('./pages/Createurs').then(m => ({ default: m.Createurs })));
 
 const LoadingFallback: React.FC = () => (
   <div className="flex items-center justify-center min-h-[60vh]">
@@ -87,6 +88,7 @@ function App() {
               <Route path="/bibliographie" element={<Bibliographie />} />
               <Route path="/ai-assistant" element={<AIAssistant />} />
               <Route path="/gmao" element={<CMMS />} />
+              <Route path="/createurs" element={<Createurs />} />
               <Route path="*" element={
                 <div className="flex flex-col items-center justify-center min-h-[70vh] gap-4 text-center px-4">
                   <span className="text-8xl font-black text-slate-700">404</span>
