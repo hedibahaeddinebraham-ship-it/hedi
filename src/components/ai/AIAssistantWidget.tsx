@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bot, X, Send, Sparkles, Copy, Check, ExternalLink } from 'lucide-react';
 import { ask4H2MAI, type AILang, type AILevel, type AICitation } from '../../utils/aiClient';
+import { MarkdownMathRenderer } from './MarkdownMathRenderer';
 
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   text: string;
   citations?: AICitation[];
+  followUps?: string[];
 }
 
-const SUGGESTIONS = [
+const INITIAL_SUGGESTIONS = [
   'Fréquences SKF 6312 à 1480 tr/min ?',
-  'Différence TRS 63.47% vs TRG 58.39% ?',
+  'Différence TRS 63,47 % vs TRG 58,39 % ?',
   'Plan d’action air comprimé ISO 50001 ?',
   'Résultats CBM sur NASA C-MAPSS ?',
 ];
@@ -20,7 +22,7 @@ const SUGGESTIONS = [
 export const AIAssistantWidget: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [level, setLevel] = useState<AILevel>('etudiant');
+  const [level, setLevel] = useState<AILevel>('technicien');
   const [lang, setLang] = useState<AILang>('fr');
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -28,22 +30,37 @@ export const AIAssistantWidget: React.FC = () => {
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Bonjour ! Je suis 4H2M AI. Posez une question sur la fiabilité, le TRS, ISO 50001, les roulements SKF 6312 ou C-MAPSS.',
+      text:
+        'Bonjour ! Je suis **4H2M AI**. Je peux vous expliquer les **6 modules** (`/module-1` à `/module-6`), les **8 calculateurs**, les **4 études de cas** (SKF 6312, TRS/TRG, Air comprimé, NASA C-MAPSS) et le glossaire FR/EN.',
+      followUps: INITIAL_SUGGESTIONS,
     },
   ]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleOpen = () => setOpen(true);
+    window.addEventListener('open-4h2m-ai', handleOpen);
+    return () => window.removeEventListener('open-4h2m-ai', handleOpen);
+  }, []);
 
   const sendMessage = async (textToSend?: string) => {
     const q = (textToSend ?? input).trim();
     if (!q || loading) return;
     setInput('');
+    const history = messages.slice(-6).map(m => ({ role: m.role, text: m.text }));
     const userMsg: Message = { id: `u-${Date.now()}`, role: 'user', text: q };
     setMessages(prev => [...prev, userMsg]);
     setLoading(true);
-    const res = await ask4H2MAI(q, level, lang);
+    const res = await ask4H2MAI(q, level, lang, history);
     setMessages(prev => [
       ...prev,
-      { id: `a-${Date.now()}`, role: 'assistant', text: res.answer, citations: res.citations },
+      {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        text: res.answer,
+        citations: res.citations,
+        followUps: res.follow_ups,
+      },
     ]);
     setLoading(false);
   };
@@ -53,6 +70,10 @@ export const AIAssistantWidget: React.FC = () => {
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 1500);
   };
+
+  const latestFollowUps =
+    [...messages].reverse().find(m => m.role === 'assistant' && m.followUps && m.followUps.length > 0)?.followUps ||
+    INITIAL_SUGGESTIONS;
 
   return (
     <>
@@ -69,7 +90,7 @@ export const AIAssistantWidget: React.FC = () => {
       {open && (
         <div
           dir={lang === 'ar' ? 'rtl' : 'ltr'}
-          className="fixed bottom-20 right-5 z-50 w-[360px] max-w-[calc(100vw-24px)] h-[520px] bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          className="fixed bottom-20 right-5 z-50 w-[380px] max-w-[calc(100vw-24px)] h-[540px] bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
         >
           <div className="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
             <div className="flex items-center gap-2">
@@ -88,7 +109,7 @@ export const AIAssistantWidget: React.FC = () => {
               >
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
-              <button type="button" onClick={() => setOpen(false)} className="p-1 text-slate-400 hover:text-white">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Fermer 4H2M AI" className="p-1 text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -96,15 +117,17 @@ export const AIAssistantWidget: React.FC = () => {
 
           <div className="px-3 py-2 border-b border-slate-800 flex gap-2 text-[11px] bg-slate-950/40">
             <select
+              aria-label="Niveau d'explication"
               value={level}
               onChange={e => setLevel(e.target.value as AILevel)}
               className="bg-slate-800 text-slate-200 rounded px-2 py-1 border border-slate-700"
             >
               <option value="debutant">Niveau : Débutant</option>
-              <option value="etudiant">Niveau : Étudiant</option>
+              <option value="technicien">Niveau : Technicien</option>
               <option value="ingenieur">Niveau : Ingénieur</option>
             </select>
             <select
+              aria-label="Langue"
               value={lang}
               onChange={e => setLang(e.target.value as AILang)}
               className="bg-slate-800 text-slate-200 rounded px-2 py-1 border border-slate-700"
@@ -119,13 +142,17 @@ export const AIAssistantWidget: React.FC = () => {
             {messages.map(m => (
               <div
                 key={m.id}
-                className={`p-2.5 rounded-xl whitespace-pre-line ${
+                className={`p-2.5 rounded-xl ${
                   m.role === 'user'
                     ? 'bg-cyan-950/60 border border-cyan-500/30 text-cyan-100 ml-6'
-                    : 'bg-slate-800/70 border border-slate-700/60 text-slate-200 mr-4'
+                    : 'bg-slate-800/70 border border-slate-700/60 text-slate-200 mr-2'
                 }`}
               >
-                <div>{m.text}</div>
+                {m.role === 'assistant' ? (
+                  <MarkdownMathRenderer content={m.text} onNavigate={() => setOpen(false)} />
+                ) : (
+                  <div>{m.text}</div>
+                )}
                 {m.role === 'assistant' && (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {m.citations?.map(c => (
@@ -156,12 +183,12 @@ export const AIAssistantWidget: React.FC = () => {
           </div>
 
           <div className="px-3 pb-2 flex flex-wrap gap-1">
-            {SUGGESTIONS.map(s => (
+            {latestFollowUps.slice(0, 4).map(s => (
               <button
                 key={s}
                 type="button"
                 onClick={() => sendMessage(s)}
-                className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-cyan-300 border border-slate-700"
+                className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-cyan-300 border border-slate-700 text-left"
               >
                 {s}
               </button>
