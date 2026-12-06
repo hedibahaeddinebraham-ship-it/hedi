@@ -1,0 +1,13 @@
+{
+  "fileName": "Rapport_4H2M_Maintenance_4.0.pdf",
+  "publicPath": "rapport/Rapport_4H2M_Maintenance_4.0.pdf",
+  "sizeBytes": 664885,
+  "sizeLabel": "649 Ko",
+  "pageCount": 58,
+  "generatedAt": "2026-12-06T16:09:34.942Z",
+  "missingFields": [
+    "Nom de l’enseignant encadrant (champ « Encadrant » : à compléter)",
+    "Année universitaire officielle (champ « Année universitaire » : à compléter)",
+    "Liens LinkedIn individuels des étudiants dans src/data/creators.ts (optionnels, vides)"
+  ]
+}

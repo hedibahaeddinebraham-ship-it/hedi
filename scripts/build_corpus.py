@@ -52,6 +52,7 @@ SITE_MAP = [
     ("/glossaire", "Glossaire Technique Bilingue FR/EN", "29 termes et acronymes normés avec définitions, normes de référence et formules mathématiques."),
     ("/bibliographie", "Bibliographie & Normes Scientifiques", "20 références officielles ISO, IEC, AFNOR, IEEE, NASA avec DOI et liens vérifiés."),
     ("/createurs", "Les créateurs du projet — Équipe 4H2M", "Réalisé par 6 étudiants en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse : Hanin Harbeoui, Hedi Baha Eddine Brahem, Haroun Benbli, Hsan Mokni, Mohamed Aziz Ammari et Mohamed Bouriga."),
+    ("/rapport/Rapport_4H2M_Maintenance_4.0.pdf", "Rapport Technique Détaillé (PDF)", "Téléchargeable depuis l'accueil (/), le pied de page et la page /createurs via le bouton « Télécharger le rapport (PDF) ». Généré par npm run build:report."),
 ]
 
 CALCULATORS_SPEC = [
@@ -227,6 +228,25 @@ def build_chunks() -> List[Dict[str, Any]]:
                 "Mohamed Aziz Ammari",
                 "Mohamed Bouriga",
             ],
+        )
+    )
+
+    # 1c. Fiche dédiée « Rapport technique téléchargeable (PDF) »
+    chunks.append(
+        make_chunk(
+            "rapport-pdf-4h2m",
+            "Télécharger le Rapport Technique Détaillé 4H2M (PDF)",
+            "scripts/build_report.mjs",
+            "/rapport/Rapport_4H2M_Maintenance_4.0.pdf",
+            "Documentation",
+            "report",
+            (
+                "Le rapport technique détaillé du portfolio 4H2M (format A4, généré automatiquement par npm run build:report "
+                "à partir des sources du dépôt) est téléchargeable au format PDF via le bouton « Télécharger le rapport (PDF) » "
+                "présent sur la page d'accueil (/), dans le pied de page et sur la page des créateurs (/createurs). "
+                "Fichier : /rapport/Rapport_4H2M_Maintenance_4.0.pdf."
+            ),
+            keywords=["rapport", "pdf", "telecharger", "download", "report", "document", "professeur"],
         )
     )
 

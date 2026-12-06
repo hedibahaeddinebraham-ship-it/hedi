@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, GraduationCap, ArrowLeft, ExternalLink } from 'lucide-react';
 import { CREATORS, CREATOR_PAIRS, CREATORS_COPY } from '../data/creators';
+import { DownloadReportButton } from '../components/common/DownloadReportButton';
 
 const ACCENT_STYLES: Record<'cyan' | 'indigo' | 'emerald', { border: string; badge: string; avatar: string }> = {
   cyan: {
@@ -37,7 +38,8 @@ export const Createurs: React.FC = () => {
             <span>{t.badge}</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <DownloadReportButton lang={lang} variant="secondary" className="!py-1 !px-3 normal-case tracking-normal" />
             <button
               type="button"
               onClick={() => setLang(prev => (prev === 'fr' ? 'en' : 'fr'))}

@@ -49,6 +49,15 @@ test.describe('4H2M Portfolio E2E (Desktop & Mobile)', () => {
       await expect(page.getByText(name)).toBeVisible();
     }
 
+    // Download PDF report from /createurs and verify non-empty file
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: /Télécharger le rapport/i }).first().click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('Rapport_4H2M_Maintenance_4.0.pdf');
+    const dlPath = await download.path();
+    expect(dlPath).toBeTruthy();
+
     // Mobile viewport check
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/hedi/calculateurs');

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ShieldCheck } from 'lucide-react';
+import { DownloadReportButton } from '../common/DownloadReportButton';
 
 export const Footer: React.FC = () => {
   return (
@@ -121,6 +122,9 @@ export const Footer: React.FC = () => {
               <Link to="/createurs" className="hover:text-cyan-400 transition">
                 Créateurs
               </Link>
+            </li>
+            <li>
+              <DownloadReportButton variant="footer" />
             </li>
             <li>
               <button

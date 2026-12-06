@@ -29,6 +29,7 @@ SYNONYM_GROUPS: List[List[str]] = [
     ["calculateur", "calculateurs", "simulateur", "simulateurs", "calculator", "formula", "formule"],
     ["carte", "site", "sitemap", "navigation", "pages", "routes", "modules"],
     ["createur", "createurs", "equipe", "team", "auteur", "auteurs", "etudiants", "polytechnique", "sousse"],
+    ["rapport", "pdf", "telecharger", "download", "report", "document"],
 ]
 
 SYNONYM_MAP: Dict[str, List[str]] = {}
@@ -150,6 +151,9 @@ class LocalRAGIndex:
         if any(w in q_norm for w in ["createur", "equipe", "team", "auteur", "polytechnique", "sousse", "cree", "realise"]):
             route_boosts.append("/createurs")
             cat_boosts.append("creators")
+        if any(w in q_norm for w in ["rapport", "pdf", "telecharger", "download", "report"]):
+            route_boosts.append("/rapport/Rapport_4H2M_Maintenance_4.0.pdf")
+            cat_boosts.append("report")
         return mod_boosts, route_boosts, cat_boosts
 
     def search_with_scores(

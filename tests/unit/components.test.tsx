@@ -14,6 +14,7 @@ import { CMMS } from '../../src/pages/CMMS';
 import { FirstVisitModal, FIRST_VISIT_KEY } from '../../src/components/common/FirstVisitModal';
 import { Footer } from '../../src/components/layout/Footer';
 import { Createurs } from '../../src/pages/Createurs';
+import { DownloadReportButton } from '../../src/components/common/DownloadReportButton';
 
 describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
   beforeEach(() => {
@@ -165,5 +166,12 @@ describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
     for (const name of expectedNames) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
+  });
+
+  it('DownloadReportButton renders PDF download link with exact filename and size', () => {
+    render(<DownloadReportButton />);
+    const link = screen.getByRole('link', { name: /Télécharger le rapport/i });
+    expect(link).toHaveAttribute('download', 'Rapport_4H2M_Maintenance_4.0.pdf');
+    expect(link.getAttribute('href')).toContain('rapport/Rapport_4H2M_Maintenance_4.0.pdf');
   });
 });

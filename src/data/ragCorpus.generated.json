@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-06T15:45:15.632678+00:00",
-  "total_chunks": 216,
+  "generated_at_utc": "2026-12-06T16:10:28.922885+00:00",
+  "total_chunks": 218,
   "chunks": [
     {
       "id": "sitemap-global",
@@ -21,7 +21,7 @@
         "modules",
         "calculateurs"
       ],
-      "text": "/ (Accueil — Portfolio 4H2M) : Présentation générale, jumeau machine connecté, accès aux 6 modules, 8 simulateurs, 4 études de cas et 4H2M AI. | /module-1 (Module 1 : Fondamentaux & Fiabilité (FMDS)) : NF EN 13306, MTBF, MTTR, disponibilité intrinsèque/opérationnelle, loi de Weibull R(t), AMDEC, LCC. | /module-2 (Module 2 : Maintenance 4.0 & GMAO 4.0) : Architecture IIoT, capteurs intelligents, Edge, MQTT Sparkplug B, OPC UA, jumeaux numériques, IEC 62443, GMAO. | /module-3 (Module 3 : Lean Maintenance, TPM, RCM & TRS/TRG) : 8 piliers TPM, TRS vs TRG (AFNOR NF E60-182), 6 grandes pertes, RCM SAE JA1011, DMAIC, Pareto 80/20, Ishikawa 6M, 5S. | /module-4 (Module 4 : Maintenance Prédictive & Analyse Vibratoire) : ISO 20816-3, FFT, Kurtosis, MCSA, fréquences roulements SKF BPFI/BPFO/BSF/FTF (ISO 13373-2), thermographie, ultrasons. | /module-5 (Module 5 : PHM — Prognostics and Health Management) : Architecture ISO 13374 (OSA-CBM), Health Index HI(t), RUL stochastique, NASA C-MAPSS FD001..FD004, K-Means & GradientBoostingRegressor. | /module-6 (Module 6 : Management Énergétique ISO 50001) : Cycle PDCA ISO 50001:2018, SER/EnB & EnPI (ISO 50006), moteurs IE1–IE4 (IEC 60034-30-1), VFD, audit air comprimé & fuites. | /calculateurs (Hub des 8 Calculateurs & Simulateurs Interactifs) : Calculateurs TRS/OEE, LCC, Fréquences roulements, Économies énergie, FFT, RUL, Weibull et Courbes moteurs IE1–IE5. | /etudes-de-cas (Études de Cas Industrielles (Cas 1 à 4)) : Cas 1 (Moto-ventilateur 55 kW SKF 6312), Cas 2 (Ligne TRS/TRG), Cas 3 (Air comprimé 250 kW), Cas 4 (Turboréacteur NASA C-MAPSS). | /gmao (GMAO 4.0 & Supervision IIoT) : Parc équipements avec flag is_simulated explicite, création et cycle de vie des ordres de travail, ingestion simulée. | /ai-assistant (4H2M AI — Assistant Scientifique RAG) : Interface conversationnelle complète avec niveaux (Débutant/Technicien/Ingénieur), FR/EN/AR, formules KaTeX et citations. | /glossaire (Glossaire Technique Bilingue FR/EN) : 29 termes et acronymes normés avec définitions, normes de référence et formules mathématiques. | /bibliographie (Bibliographie & Normes Scientifiques) : 20 références officielles ISO, IEC, AFNOR, IEEE, NASA avec DOI et liens vérifiés. | /createurs (Les créateurs du projet — Équipe 4H2M) : Réalisé par 6 étudiants en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse : Hanin Harbeoui, Hedi Baha Eddine Brahem, Haroun Benbli, Hsan Mokni, Mohamed Aziz Ammari et Mohamed Bouriga."
+      "text": "/ (Accueil — Portfolio 4H2M) : Présentation générale, jumeau machine connecté, accès aux 6 modules, 8 simulateurs, 4 études de cas et 4H2M AI. | /module-1 (Module 1 : Fondamentaux & Fiabilité (FMDS)) : NF EN 13306, MTBF, MTTR, disponibilité intrinsèque/opérationnelle, loi de Weibull R(t), AMDEC, LCC. | /module-2 (Module 2 : Maintenance 4.0 & GMAO 4.0) : Architecture IIoT, capteurs intelligents, Edge, MQTT Sparkplug B, OPC UA, jumeaux numériques, IEC 62443, GMAO. | /module-3 (Module 3 : Lean Maintenance, TPM, RCM & TRS/TRG) : 8 piliers TPM, TRS vs TRG (AFNOR NF E60-182), 6 grandes pertes, RCM SAE JA1011, DMAIC, Pareto 80/20, Ishikawa 6M, 5S. | /module-4 (Module 4 : Maintenance Prédictive & Analyse Vibratoire) : ISO 20816-3, FFT, Kurtosis, MCSA, fréquences roulements SKF BPFI/BPFO/BSF/FTF (ISO 13373-2), thermographie, ultrasons. | /module-5 (Module 5 : PHM — Prognostics and Health Management) : Architecture ISO 13374 (OSA-CBM), Health Index HI(t), RUL stochastique, NASA C-MAPSS FD001..FD004, K-Means & GradientBoostingRegressor. | /module-6 (Module 6 : Management Énergétique ISO 50001) : Cycle PDCA ISO 50001:2018, SER/EnB & EnPI (ISO 50006), moteurs IE1–IE4 (IEC 60034-30-1), VFD, audit air comprimé & fuites. | /calculateurs (Hub des 8 Calculateurs & Simulateurs Interactifs) : Calculateurs TRS/OEE, LCC, Fréquences roulements, Économies énergie, FFT, RUL, Weibull et Courbes moteurs IE1–IE5. | /etudes-de-cas (Études de Cas Industrielles (Cas 1 à 4)) : Cas 1 (Moto-ventilateur 55 kW SKF 6312), Cas 2 (Ligne TRS/TRG), Cas 3 (Air comprimé 250 kW), Cas 4 (Turboréacteur NASA C-MAPSS). | /gmao (GMAO 4.0 & Supervision IIoT) : Parc équipements avec flag is_simulated explicite, création et cycle de vie des ordres de travail, ingestion simulée. | /ai-assistant (4H2M AI — Assistant Scientifique RAG) : Interface conversationnelle complète avec niveaux (Débutant/Technicien/Ingénieur), FR/EN/AR, formules KaTeX et citations. | /glossaire (Glossaire Technique Bilingue FR/EN) : 29 termes et acronymes normés avec définitions, normes de référence et formules mathématiques. | /bibliographie (Bibliographie & Normes Scientifiques) : 20 références officielles ISO, IEC, AFNOR, IEEE, NASA avec DOI et liens vérifiés. | /createurs (Les créateurs du projet — Équipe 4H2M) : Réalisé par 6 étudiants en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse : Hanin Harbeoui, Hedi Baha Eddine Brahem, Haroun Benbli, Hsan Mokni, Mohamed Aziz Ammari et Mohamed Bouriga. | /rapport/Rapport_4H2M_Maintenance_4.0.pdf (Rapport Technique Détaillé (PDF)) : Téléchargeable depuis l'accueil (/), le pied de page et la page /createurs via le bouton « Télécharger le rapport (PDF) ». Généré par npm run build:report."
     },
     {
       "id": "sitemap-0",
@@ -234,6 +234,21 @@
       "text": "Route /createurs : Les créateurs du projet — Équipe 4H2M. Contenu : Réalisé par 6 étudiants en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse : Hanin Harbeoui, Hedi Baha Eddine Brahem, Haroun Benbli, Hsan Mokni, Mohamed Aziz Ammari et Mohamed Bouriga."
     },
     {
+      "id": "sitemap-14",
+      "title": "Page Rapport Technique Détaillé (PDF)",
+      "source": "src/App.tsx",
+      "route": "/rapport/Rapport_4H2M_Maintenance_4.0.pdf",
+      "module": "Plateforme",
+      "lang": "fr",
+      "level": "all",
+      "category": "sitemap",
+      "keywords": [
+        "rapport/Rapport_4H2M_Maintenance_4.0.pdf",
+        "Rapport Technique Détaillé (PDF)"
+      ],
+      "text": "Route /rapport/Rapport_4H2M_Maintenance_4.0.pdf : Rapport Technique Détaillé (PDF). Contenu : Téléchargeable depuis l'accueil (/), le pied de page et la page /createurs via le bouton « Télécharger le rapport (PDF) ». Généré par npm run build:report."
+    },
+    {
       "id": "creators-team-4h2m",
       "title": "Les créateurs du portfolio 4H2M — Équipe 5ème année EA (École Polytechnique de Sousse)",
       "source": "src/data/creators.ts",
@@ -260,6 +275,26 @@
         "Mohamed Bouriga"
       ],
       "text": "Ce portfolio scientifique et industriel 4H2M (Maintenance 4.0) a été créé et réalisé par six étudiants en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse, répartis en 3 binômes : Binôme 1 : Hanin Harbeoui et Hedi Baha Eddine Brahem ; Binôme 2 : Haroun Benbli et Hsan Mokni ; Binôme 3 : Mohamed Aziz Ammari et Mohamed Bouriga."
+    },
+    {
+      "id": "rapport-pdf-4h2m",
+      "title": "Télécharger le Rapport Technique Détaillé 4H2M (PDF)",
+      "source": "scripts/build_report.mjs",
+      "route": "/rapport/Rapport_4H2M_Maintenance_4.0.pdf",
+      "module": "Documentation",
+      "lang": "fr",
+      "level": "all",
+      "category": "report",
+      "keywords": [
+        "rapport",
+        "pdf",
+        "telecharger",
+        "download",
+        "report",
+        "document",
+        "professeur"
+      ],
+      "text": "Le rapport technique détaillé du portfolio 4H2M (format A4, généré automatiquement par npm run build:report à partir des sources du dépôt) est téléchargeable au format PDF via le bouton « Télécharger le rapport (PDF) » présent sur la page d'accueil (/), dans le pied de page et sur la page des créateurs (/createurs). Fichier : /rapport/Rapport_4H2M_Maintenance_4.0.pdf."
     },
     {
       "id": "module-1-intro",

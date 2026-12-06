@@ -15,6 +15,7 @@ import {
   Calculator
 } from 'lucide-react';
 import { ConnectedMachineVisualizer } from '../components/interactive/ConnectedMachineVisualizer';
+import { DownloadReportButton } from '../components/common/DownloadReportButton';
 
 export const Home: React.FC = () => {
   const RESEARCH_AXES = [
@@ -140,6 +141,8 @@ export const Home: React.FC = () => {
               <BookOpen className="w-4 h-4 text-indigo-400" />
               <span>Sources Scientifiques</span>
             </Link>
+
+            <DownloadReportButton variant="primary" />
           </div>
         </div>
 

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:corpus": "python scripts/build_corpus.py",
+    "build:report": "node scripts/build_report.mjs",
     "lint": "oxlint src",
     "test": "node --test tests/unit/bearingKinematics.test.ts tests/unit/oeeMetrics.test.ts tests/unit/energyMetrics.test.ts && vitest run",
     "test:e2e": "playwright test",
