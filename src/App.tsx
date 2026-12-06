@@ -8,6 +8,7 @@ import { ReadingProgress } from './components/common/ReadingProgress';
 import { GlobalSearchModal } from './components/common/GlobalSearchModal';
 import { FavoritesDrawer } from './components/common/FavoritesDrawer';
 import { AIAssistantWidget } from './components/ai/AIAssistantWidget';
+import { FirstVisitModal } from './components/common/FirstVisitModal';
 
 // Lazy load pages for better performance
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
@@ -60,6 +61,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <Footer />
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <FavoritesDrawer isOpen={favoritesOpen} onClose={() => setFavoritesOpen(false)} />
+      <FirstVisitModal />
       <AIAssistantWidget />
     </div>
   );

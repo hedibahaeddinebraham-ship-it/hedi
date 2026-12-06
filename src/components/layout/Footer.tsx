@@ -117,6 +117,15 @@ export const Footer: React.FC = () => {
                 Sources Scientifiques & DOIs
               </Link>
             </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-4h2m-welcome'))}
+                className="hover:text-cyan-400 transition text-left"
+              >
+                Revoir l'introduction
+              </button>
+            </li>
           </ul>
         </div>
 
