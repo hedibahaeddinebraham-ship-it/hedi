@@ -619,11 +619,19 @@ function main() {
     <div>
       <h3>Équipe de réalisation (3 binômes)</h3>
       <table>
-        <thead><tr><th>Binôme</th><th>Étudiants</th><th>Filière &amp; Établissement</th></tr></thead>
+        <thead><tr><th>Binôme</th><th>Étudiants</th><th>Portfolios personnels</th></tr></thead>
         <tbody>
           ${CREATOR_PAIRS.map((p) => {
-            const members = CREATORS.filter((c) => c.pairId === p.id).map((c) => esc(c.name)).join(' &amp; ');
-            return `<tr><td><strong>${esc(p.labelFr)}</strong></td><td>${members}</td><td>5ème année EA — École Polytechnique de Sousse</td></tr>`;
+            const pairMembers = CREATORS.filter((c) => c.pairId === p.id);
+            const namesHtml = pairMembers.map((c) => esc(c.name)).join('<br/>');
+            const linksHtml = pairMembers
+              .map((c) =>
+                c.portfolioUrl?.trim()
+                  ? `<a href="${esc(c.portfolioUrl)}" style="color:#0369a1;text-decoration:underline;">${esc(c.portfolioUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>`
+                  : '<span class="muted">—</span>'
+              )
+              .join('<br/>');
+            return `<tr><td><strong>${esc(p.labelFr)}</strong><br/><span class="muted">5ème année EA</span></td><td>${namesHtml}</td><td>${linksHtml}</td></tr>`;
           }).join('\n')}
         </tbody>
       </table>

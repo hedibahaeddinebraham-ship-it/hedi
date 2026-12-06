@@ -98,6 +98,7 @@ export const Createurs: React.FC = () => {
 
               <div className="space-y-3">
                 {members.map((member) => {
+                  const portfolioUrl = member.portfolioUrl?.trim();
                   const linkedinUrl = member.linkedin?.trim();
                   return (
                     <article
@@ -117,16 +118,31 @@ export const Createurs: React.FC = () => {
                         <p className="text-xs text-slate-400 mt-0.5">
                           {t.role}
                         </p>
-                        {linkedinUrl ? (
-                          <a
-                            href={linkedinUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-300 mt-1.5"
-                          >
-                            <span>{t.linkedinLabel}</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
+                        {(portfolioUrl || linkedinUrl) ? (
+                          <div className="flex flex-wrap items-center gap-3 mt-1.5">
+                            {portfolioUrl ? (
+                              <a
+                                href={portfolioUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                              >
+                                <span>{t.portfolioLabel}</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            ) : null}
+                            {linkedinUrl ? (
+                              <a
+                                href={linkedinUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] text-slate-300 hover:text-cyan-300"
+                              >
+                                <span>{t.linkedinLabel}</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            ) : null}
+                          </div>
                         ) : null}
                       </div>
                     </article>

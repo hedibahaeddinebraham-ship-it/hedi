@@ -166,6 +166,8 @@ describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
     for (const name of expectedNames) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
+    const portfolioLinks = screen.getAllByRole('link', { name: /Portfolio personnel/i });
+    expect(portfolioLinks).toHaveLength(5);
   });
 
   it('DownloadReportButton renders PDF download link with exact filename and size', () => {

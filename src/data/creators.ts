@@ -3,6 +3,7 @@ export interface CreatorMember {
   name: string;
   initials: string;
   pairId: 1 | 2 | 3;
+  portfolioUrl?: string;
   linkedin?: string;
 }
 
@@ -40,6 +41,7 @@ export const CREATORS: CreatorMember[] = [
     name: 'Hanin Harbeoui',
     initials: 'HH',
     pairId: 1,
+    portfolioUrl: 'https://hanin-harbaoui.github.io/hanin-editorial-portfolio/',
     linkedin: '',
   },
   {
@@ -47,6 +49,7 @@ export const CREATORS: CreatorMember[] = [
     name: 'Hedi Baha Eddine Brahem',
     initials: 'HB',
     pairId: 1,
+    portfolioUrl: 'https://hedibahaeddinebraham-ship-it.github.io/hedi-portfolio/',
     linkedin: '',
   },
   {
@@ -54,6 +57,7 @@ export const CREATORS: CreatorMember[] = [
     name: 'Haroun Benbli',
     initials: 'HB',
     pairId: 2,
+    portfolioUrl: '',
     linkedin: '',
   },
   {
@@ -61,6 +65,7 @@ export const CREATORS: CreatorMember[] = [
     name: 'Hsan Mokni',
     initials: 'HM',
     pairId: 2,
+    portfolioUrl: 'https://hsanmokni-rgb.github.io/',
     linkedin: '',
   },
   {
@@ -68,6 +73,7 @@ export const CREATORS: CreatorMember[] = [
     name: 'Mohamed Aziz Ammari',
     initials: 'MA',
     pairId: 3,
+    portfolioUrl: 'https://ammariaziz26-rgb.github.io/',
     linkedin: '',
   },
   {
@@ -75,6 +81,7 @@ export const CREATORS: CreatorMember[] = [
     name: 'Mohamed Bouriga',
     initials: 'MB',
     pairId: 3,
+    portfolioUrl: 'https://warm-kitten-730f1d.netlify.app/',
     linkedin: '',
   },
 ];
@@ -91,6 +98,7 @@ export const CREATORS_COPY = {
     role: '5ème année EA — École Polytechnique de Sousse',
     supervisorLabel: 'Encadrant',
     academicYearLabel: 'Année universitaire',
+    portfolioLabel: 'Portfolio personnel',
     linkedinLabel: 'Profil LinkedIn',
     backHome: "Retour à l'accueil",
   },
@@ -102,6 +110,7 @@ export const CREATORS_COPY = {
     role: '5th-year EA — École Polytechnique de Sousse',
     supervisorLabel: 'Supervisor',
     academicYearLabel: 'Academic year',
+    portfolioLabel: 'Personal portfolio',
     linkedinLabel: 'LinkedIn profile',
     backHome: 'Back to home',
   },
