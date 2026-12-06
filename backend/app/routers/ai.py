@@ -10,10 +10,16 @@ from ..ai.service import generate_ai_response
 router = APIRouter(prefix="/api/ai", tags=["4H2M AI"])
 
 
+class ChatHistoryItem(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(..., max_length=2000)
+
+
 class AIChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
-    level: Literal["debutant", "etudiant", "ingenieur"] = "etudiant"
+    level: Literal["debutant", "technicien", "etudiant", "ingenieur"] = "technicien"
     lang: Literal["fr", "en", "ar"] = "fr"
+    history: List[ChatHistoryItem] = Field(default_factory=list, max_length=10)
 
 
 class CitationItem(BaseModel):
@@ -26,6 +32,7 @@ class AIChatResponse(BaseModel):
     answer: str
     provider: str
     citations: List[CitationItem]
+    follow_ups: List[str] = Field(default_factory=list)
     blocked: bool = False
 
 
@@ -37,4 +44,5 @@ async def chat_endpoint(payload: AIChatRequest, request: Request):
         level=payload.level,
         lang=payload.lang,
         client_id=client_ip,
+        history=[{"role": h.role, "text": h.text} for h in payload.history],
     )

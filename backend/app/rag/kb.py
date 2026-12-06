@@ -1,15 +1,64 @@
 # -*- coding: utf-8 -*-
-"""Base de connaissances RAG locale construite sur le corpus réel 4H2M (Lot 6.1)."""
+"""Base de connaissances RAG hybride 4H2M (BM25 + synonymes FR/EN + re-classement)."""
 
 import json
 import math
 import os
 import re
+import unicodedata
 from collections import Counter
-from dataclasses import dataclass
-from typing import List
+from dataclasses import dataclass, field
+from typing import Dict, List, Tuple
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+CORPUS_JSON_PATH = os.path.join(ROOT_DIR, "artifacts", "rag_corpus.json")
+
+_TOKEN_RE = re.compile(r"[a-zA-Z0-9_.-]+")
+
+SYNONYM_GROUPS: List[List[str]] = [
+    ["trs", "oee", "rendement", "synthetique", "effectiveness"],
+    ["trg", "tre", "ouverture"],
+    ["roulement", "bearing", "skf", "6312", "bpfi", "bpfo", "bsf", "ftf"],
+    ["vibration", "vibratoire", "fft", "spectre", "spectrum", "20816", "rms"],
+    ["fiabilite", "reliability", "weibull", "mttf", "mtbf", "fmds"],
+    ["reparation", "repair", "mttr", "disponibilite", "availability"],
+    ["energie", "energy", "50001", "50006", "enpi", "ser", "compresseur", "compressor", "fuites", "leaks"],
+    ["rul", "phm", "cmapss", "c-mapss", "turboreacteur", "turbofan", "pronostic", "prognostics", "fd001"],
+    ["gmao", "cmms", "ordre", "travail", "work", "iiot", "mqtt", "opcua", "opc"],
+    ["lean", "tpm", "rcm", "dmaic", "pareto", "ishikawa", "5s", "smed"],
+    ["calculateur", "calculateurs", "simulateur", "simulateurs", "calculator", "formula", "formule"],
+    ["carte", "site", "sitemap", "navigation", "pages", "routes", "modules"],
+]
+
+SYNONYM_MAP: Dict[str, List[str]] = {}
+for grp in SYNONYM_GROUPS:
+    for w in grp:
+        SYNONYM_MAP[w] = [x for x in grp if x != w]
+
+DOMAIN_HINTS: List[str] = sorted(
+    set(
+        [w for grp in SYNONYM_GROUPS for w in grp]
+        + [
+            "maintenance", "4h2m", "iso", "afnor", "nf", "iec", "ieee", "sae", "astm",
+            "nf", "13306", "13374", "13373", "13381", "14224", "55000", "60812", "62443",
+            "e60", "182", "amdec", "fmea", "ipr", "lcc", "tco", "kurtosis", "mcsa",
+            "cbm", "correctif", "preventif", "predictif", "conditionnel", "glossaire",
+            "bibliographie", "etude", "cas", "module", "capteur", "thermographie",
+            "ultrason", "moteur", "ie1", "ie2", "ie3", "ie4", "vfd", "rmse", "kmeans",
+            "gradient", "norme", "standard", "simule", "simulation", "nasa", "hi",
+        ]
+    )
+)
+
+
+def _strip_accents(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in nfkd if not unicodedata.combining(c))
+
+
+def tokenize(text: str) -> List[str]:
+    cleaned = _strip_accents(text.lower())
+    return [t for t in _TOKEN_RE.findall(cleaned) if len(t) > 1]
 
 
 @dataclass
@@ -18,138 +67,124 @@ class KBChunk:
     title: str
     route: str
     text: str
+    source: str = ""
+    module: str = ""
+    lang: str = "fr"
+    level: str = "all"
+    category: str = "general"
+    keywords: List[str] = field(default_factory=list)
 
 
-_TOKEN_RE = re.compile(r"[a-zA-ZÀ-ÿ0-9_.-]+")
-
-
-def _tokenize(text: str) -> List[str]:
-    return [t.lower() for t in _TOKEN_RE.findall(text) if len(t) > 1]
-
-
-def build_corpus() -> List[KBChunk]:
-    chunks: List[KBChunk] = [
-        KBChunk(
-            "m1",
-            "Module 1 : Fondamentaux & Fiabilité (AFNOR NF EN 13306, Weibull, FMDS)",
-            "/module-1",
-            "Concepts de maintenance corrective, préventive systématique et conditionnelle (AFNOR NF EN 13306). "
-            "Indicateurs MTBF, MTTR, disponibilité intrinsèque A_i = MTBF / (MTBF + MTTR), loi de Weibull R(t) = exp(-(t/eta)^beta), AMDEC et coût global LCC.",
-        ),
-        KBChunk(
-            "m2",
-            "Module 2 : Maintenance 4.0, IIoT & GMAO 4.0",
-            "/module-2",
-            "Architecture IIoT : capteurs intelligents, passerelles Edge, protocoles MQTT Sparkplug B et OPC UA, SCADA, Cloud/TimescaleDB, jumeau numérique, GMAO 4.0 et cybersécurité industrielle IEC 62443.",
-        ),
-        KBChunk(
-            "m3",
-            "Module 3 : Lean Maintenance, TPM, RCM & TRS/TRG",
-            "/module-3",
-            "8 piliers TPM, méthodologie RCM (SAE JA1011), DMAIC Six Sigma, Pareto 80/20, diagramme d'Ishikawa 6M, 5S, SMED. "
-            "Calcul TRS = Disponibilité x Performance x Qualité selon AFNOR NF E60-182 et distinction avec le TRG (temps d'ouverture).",
-        ),
-        KBChunk(
-            "m4",
-            "Module 4 : Maintenance Prédictive & Analyse Vibratoire",
-            "/module-4",
-            "Analyse vibratoire ISO 20816-3 (vitesse RMS mm/s, zones A/B/C/D), transformée de Fourier FFT, Kurtosis, MCSA, thermographie infrarouge (ISO 18436-7), ultrasons (ISO 18436-8). "
-            "Fréquences cinématiques des roulements BPFI, BPFO, BSF, FTF selon ISO 13373-2.",
-        ),
-        KBChunk(
-            "m5",
-            "Module 5 : PHM — Prognostics and Health Management",
-            "/module-5",
-            "Architecture ISO 13374 (OSA-CBM), construction de Health Index HI(t), estimation de durée de vie résiduelle RUL (Remaining Useful Life), "
-            "benchmark NASA C-MAPSS FD001..FD004, normalisation par régime opératoire K-Means et régression GradientBoostingRegressor.",
-        ),
-        KBChunk(
-            "m6",
-            "Module 6 : Management Énergétique ISO 50001",
-            "/module-6",
-            "Cycle PDCA ISO 50001:2018, Usages Énergétiques Significatifs (UES/SEU), Indicateurs de Performance Énergétique (EnPI) et Situation Énergétique de Référence (SER / ISO 50006). "
-            "Rendement moteurs IE1 à IE4, audit air comprimé, détection de fuites ultrasonores et abaissement de pression.",
-        ),
-        KBChunk(
-            "calc",
-            "Hub des 8 Calculateurs & Simulateurs Interactifs",
-            "/calculateurs",
-            "Calculateurs interactifs 4H2M : MTBF/MTTR, Weibull R(t), TRS/TRG NF E60-182, Spectre FFT, Fréquences roulement SKF BPFI/BPFO/BSF/FTF, RUL PHM, Économies énergie air comprimé et moteurs IE4, Coût de Cycle de Vie LCC.",
-        ),
+def load_corpus_chunks() -> List[KBChunk]:
+    if os.path.isfile(CORPUS_JSON_PATH):
+        with open(CORPUS_JSON_PATH, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        return [
+            KBChunk(
+                id=c["id"],
+                title=c["title"],
+                route=c["route"],
+                text=c["text"],
+                source=c.get("source", ""),
+                module=c.get("module", ""),
+                lang=c.get("lang", "fr"),
+                level=c.get("level", "all"),
+                category=c.get("category", "general"),
+                keywords=c.get("keywords", []),
+            )
+            for c in payload.get("chunks", [])
+        ]
+    return [
+        KBChunk("fallback-1", "Module 1 : Fondamentaux", "/module-1", "NF EN 13306, MTBF, MTTR, Weibull, AMDEC.", module="Module 1"),
+        KBChunk("fallback-2", "Cas 1 : SKF 6312", "/etudes-de-cas#case-motor-55kw", "SKF 6312 BPFI 121.75 Hz, BPFO 75.58 Hz.", module="Cas 1"),
     ]
-
-    summary_path = os.path.join(ROOT_DIR, "artifacts", "cases_summary.json")
-    if os.path.isfile(summary_path):
-        with open(summary_path, "r", encoding="utf-8") as f:
-            s = json.load(f)
-        c1 = s.get("cas1", {}).get("bearing", {})
-        c2 = s.get("cas2", {}).get("oee", {})
-        c3 = s.get("cas3", {})
-        c4 = s.get("cas4", {})
-        chunks.extend([
-            KBChunk(
-                "cas1",
-                "Étude de Cas 1 : Moto-ventilateur 55 kW & Roulement SKF 6312",
-                "/etudes-de-cas#case-motor-55kw",
-                f"Roulement SKF 6312 (Nb={c1.get('nb', 8)}, dw={c1.get('dw_mm', 22.225)} mm, Dm={c1.get('dm_mm', 95.0)} mm, 1480 tr/min). "
-                f"Fréquences exactes : BPFI={c1.get('bpfi', 121.75)} Hz, BPFO={c1.get('bpfo', 75.58)} Hz, BSF={c1.get('bsf', 49.83)} Hz, FTF={c1.get('ftf', 9.45)} Hz. Zone C alerte ISO 20816-3.",
-            ),
-            KBChunk(
-                "cas2",
-                "Étude de Cas 2 : Ligne de conditionnement — TRS vs TRG",
-                "/etudes-de-cas#case-oee-line",
-                f"Temps d'ouverture 500 h, temps requis 460 h, temps de fonctionnement 380 h. "
-                f"TRS officiel = {c2.get('trs_global_pct', 63.47)}% (D=82.61%, P=78.57%, Q=97.8%), TRG = {c2.get('trg_global_pct', 58.39)}%. Objectif TRS = 82.9%.",
-            ),
-            KBChunk(
-                "cas3",
-                "Étude de Cas 3 : Centrale d'air comprimé 250 kW (ISO 50001)",
-                "/etudes-de-cas#case-energy-iso50001",
-                f"Centrale 250 kW (6500 h sous pression), 47 fuites = 380 Nm3/h (31.67%). "
-                f"4 actions ISO 50001 totalisant {c3.get('save', {}).get('gain_kwh_an', 291003)} kWh/an, "
-                f"{c3.get('save', {}).get('gain_eur_an', 46560)} EUR/an, ROI {c3.get('save', {}).get('roi_mois', 3.7)} mois.",
-            ),
-            KBChunk(
-                "cas4",
-                "Étude de Cas 4 : Turboréacteur NASA C-MAPSS (FD001..FD004)",
-                "/etudes-de-cas#case-turbofan-phm",
-                f"Benchmark NASA C-MAPSS FD001..FD004. Weibull beta={c4.get('weibull_2p', {}).get('beta', 4.41)}, "
-                f"GradientBoostingRegressor RMSE={c4.get('rul_rmse_fd001', 18.83)} cycles sur FD001, "
-                f"gain CBM = -{c4.get('strat_ratio_5', {}).get('predictive', {}).get('gain_vs_corrective_pct', 80.0)}% vs correctif au ratio 5:1.",
-            ),
-        ])
-
-    return chunks
 
 
 class LocalRAGIndex:
     def __init__(self) -> None:
-        self.chunks = build_corpus()
-        self._df = Counter()
-        self._tf = []
+        self.chunks = load_corpus_chunks()
+        self._df: Counter = Counter()
+        self._tf: List[Counter] = []
+        self._doc_lens: List[int] = []
         for ch in self.chunks:
-            toks = _tokenize(f"{ch.title} {ch.text}")
+            kw_str = " ".join(ch.keywords)
+            toks = tokenize(f"{ch.title} {ch.title} {kw_str} {ch.module} {ch.text}")
             c = Counter(toks)
             self._tf.append(c)
+            self._doc_lens.append(len(toks) or 1)
             for t in c:
                 self._df[t] += 1
+        self._avg_dl = (sum(self._doc_lens) / len(self._doc_lens)) if self.chunks else 1.0
 
-    def search(self, query: str, top_k: int = 3) -> List[KBChunk]:
-        q_toks = _tokenize(query)
+    def is_in_domain(self, query: str) -> bool:
+        toks = set(tokenize(query))
+        if any(t in DOMAIN_HINTS for t in toks):
+            return True
+        for t in toks:
+            if t in self._df and len(t) >= 3:
+                return True
+        return False
+
+    def _detect_boost_targets(self, query: str) -> Tuple[List[str], List[str]]:
+        q_norm = _strip_accents(query.lower())
+        mod_boosts: List[str] = []
+        cat_boosts: List[str] = []
+        for i in range(1, 7):
+            if f"module {i}" in q_norm or f"module-{i}" in q_norm or f"m{i}" in q_norm.split():
+                mod_boosts.append(f"Module {i}")
+        for i in range(1, 5):
+            if f"cas {i}" in q_norm or f"case {i}" in q_norm or f"cas{i}" in q_norm:
+                mod_boosts.append(f"Cas {i}")
+        if any(w in q_norm for w in ["calcul", "formule", "bpfi", "trs", "trg", "rmse", "mtbf", "mttr", "oee", "rul"]):
+            cat_boosts.extend(["formula", "calculation", "calculator", "case-metrics"])
+        if any(w in q_norm for w in ["carte", "sitemap", "pages", "navigation", "trouve"]):
+            cat_boosts.append("sitemap")
+        return mod_boosts, cat_boosts
+
+    def search_with_scores(
+        self, query: str, top_k: int = 6, level: str = "technicien"
+    ) -> List[Tuple[float, KBChunk]]:
+        q_toks = tokenize(query)
         if not q_toks:
-            return self.chunks[:top_k]
+            return [(1.0, c) for c in self.chunks[:top_k]]
+
+        expanded: Dict[str, float] = {}
+        for t in q_toks:
+            expanded[t] = max(expanded.get(t, 0.0), 1.0)
+            for syn in SYNONYM_MAP.get(t, []):
+                expanded[syn] = max(expanded.get(syn, 0.0), 0.45)
+
         n_docs = len(self.chunks)
-        scored = []
+        k1, b = 1.5, 0.75
+        mod_boosts, cat_boosts = self._detect_boost_targets(query)
+        scored: List[Tuple[float, KBChunk]] = []
+
         for idx, ch in enumerate(self.chunks):
             tf = self._tf[idx]
+            dl = self._doc_lens[idx]
             score = 0.0
-            for t in q_toks:
-                if t in tf:
-                    idf = math.log(1.0 + (n_docs / (1.0 + self._df[t])))
-                    score += (1.0 + math.log(tf[t])) * idf
-            if score > 0:
-                scored.append((score, ch))
+            for term, weight in expanded.items():
+                if term in tf:
+                    f = tf[term]
+                    df = self._df[term]
+                    idf = math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
+                    bm25 = (f * (k1 + 1.0)) / (f + k1 * (1.0 - b + b * (dl / self._avg_dl)))
+                    score += weight * idf * bm25
+
+            if score <= 0:
+                continue
+
+            if mod_boosts and any(mb.lower() in ch.module.lower() for mb in mod_boosts):
+                score *= 1.45
+            if cat_boosts and ch.category in cat_boosts:
+                score *= 1.25
+            if ch.level == level or (level == "etudiant" and ch.level == "technicien"):
+                score *= 1.1
+
+            scored.append((score, ch))
+
         scored.sort(key=lambda x: x[0], reverse=True)
-        if not scored:
-            return self.chunks[:top_k]
-        return [c for _, c in scored[:top_k]]
+        return scored[:top_k]
+
+    def search(self, query: str, top_k: int = 6, level: str = "technicien") -> List[KBChunk]:
+        return [c for _, c in self.search_with_scores(query, top_k=top_k, level=level)]
