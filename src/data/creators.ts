@@ -79,9 +79,8 @@ export const CREATORS: CreatorMember[] = [
   },
 ];
 
-/* Bloc Encadrement (optionnel — renseigner le nom de l'enseignant encadrant si souhaité)
-export const SUPERVISOR_NAME = '';
-*/
+export const SUPERVISOR_NAME = 'Faycal Benhmida';
+export const ACADEMIC_YEAR = '2026/2027';
 
 export const CREATORS_COPY = {
   fr: {
@@ -90,6 +89,8 @@ export const CREATORS_COPY = {
     intro:
       "Ce portfolio scientifique et industriel dédié à la Maintenance 4.0 (fiabilité, GMAO, TPM, maintenance prédictive/PHM et management énergétique ISO 50001) a été conçu et réalisé par six étudiants en 5ème année Génie Électrique et Automatisme (EA) à l'École Polytechnique de Sousse dans le cadre de leur formation.",
     role: '5ème année EA — École Polytechnique de Sousse',
+    supervisorLabel: 'Encadrant',
+    academicYearLabel: 'Année universitaire',
     linkedinLabel: 'Profil LinkedIn',
     backHome: "Retour à l'accueil",
   },
@@ -99,6 +100,8 @@ export const CREATORS_COPY = {
     intro:
       'This scientific and industrial portfolio dedicated to Maintenance 4.0 (reliability, CMMS, TPM, predictive maintenance/PHM, and ISO 50001 energy management) was designed and built by six 5th-year Electrical Engineering and Automation (EA) students at École Polytechnique de Sousse as part of their engineering degree.',
     role: '5th-year EA — École Polytechnique de Sousse',
+    supervisorLabel: 'Supervisor',
+    academicYearLabel: 'Academic year',
     linkedinLabel: 'LinkedIn profile',
     backHome: 'Back to home',
   },

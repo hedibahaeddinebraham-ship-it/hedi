@@ -8,7 +8,7 @@ import { MODULES_SCIENTIFIC_DATA } from '../src/data/scientificModulesData.ts';
 import { CASE_STUDIES } from '../src/data/caseStudies.ts';
 import { GLOSSARY_TERMS } from '../src/data/glossary.ts';
 import { SCIENTIFIC_REFERENCES } from '../src/data/references.ts';
-import { CREATORS, CREATOR_PAIRS } from '../src/data/creators.ts';
+import { CREATORS, CREATOR_PAIRS, SUPERVISOR_NAME, ACADEMIC_YEAR } from '../src/data/creators.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,15 +28,63 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
+function toLatex(raw) {
+  let s = String(raw ?? '').trim();
+  const replacements = [
+    [/√3/g, '\\sqrt{3}'],
+    [/√/g, '\\sqrt'],
+    [/sqrt\(([^()]+)\)/g, '\\sqrt{$1}'],
+    [/Σ_t/g, '\\sum_{t}'],
+    [/Σ/g, '\\sum'],
+    [/·/g, ' \\cdot '],
+    [/×/g, ' \\times '],
+    [/±/g, ' \\pm '],
+    [/≥/g, ' \\ge '],
+    [/≤/g, ' \\le '],
+    [/=>/g, ' \\Rightarrow '],
+    [/²/g, '^2'],
+    [/³/g, '^3'],
+    [/η/g, '\\eta '],
+    [/β/g, '\\beta '],
+    [/λ/g, '\\lambda '],
+    [/α/g, '\\alpha '],
+    [/σ/g, '\\sigma '],
+    [/π/g, '\\pi '],
+    [/τ/g, '\\tau '],
+    [/γ/g, '\\gamma '],
+    [/μ/g, '\\mu '],
+    [/φ/g, '\\varphi '],
+    [/Γ/g, '\\Gamma '],
+    [/Δ/g, '\\Delta '],
+    [/\^\(([^()]+)\)/g, '^{$1}'],
+    [/\bexp\(/g, '\\exp('],
+    [/\bln\(/g, '\\ln('],
+    [/\bcos\s+/g, '\\cos '],
+    [/\b(Disponibilité|Performance|Qualité|Cadence|réelle|nominale|Bonnes|Totales|charge|utile|absorbée|énergie|préventive|corrective|indisponibilité|avec|et|vs)\b/g, '\\text{ $1 }'],
+  ];
+  for (const [pat, rep] of replacements) {
+    s = s.replace(pat, rep);
+  }
+  return s;
+}
+
 function renderMath(formula, displayMode = true) {
+  const raw = String(formula ?? '').trim();
+  const parts = displayMode
+    ? raw.split(/\s*(?:\||;|\s+et\s+|\s+vs\s+|\s+=>\s+)\s*/).filter(Boolean)
+    : [raw];
   try {
-    return katex.renderToString(String(formula), {
-      throwOnError: false,
-      displayMode,
-      strict: false,
-    });
+    return parts
+      .map((part) =>
+        `<div class="math-line">${katex.renderToString(toLatex(part), {
+          throwOnError: false,
+          displayMode,
+          strict: false,
+        })}</div>`
+      )
+      .join('');
   } catch {
-    return `<code>${esc(formula)}</code>`;
+    return `<code>${esc(raw)}</code>`;
   }
 }
 
@@ -293,8 +341,6 @@ function main() {
   });
 
   const missingFields = [
-    'Nom de l’enseignant encadrant (champ « Encadrant » : à compléter)',
-    'Année universitaire officielle (champ « Année universitaire » : à compléter)',
     'Liens LinkedIn individuels des étudiants dans src/data/creators.ts (optionnels, vides)',
   ];
 
@@ -490,6 +536,10 @@ function main() {
   ).join('\n');
 
   const katexCssPath = pathToFileURL(path.join(ROOT_DIR, 'node_modules', 'katex', 'dist', 'katex.min.css')).href;
+  const logoPath = path.join(ROOT_DIR, 'public', 'images', 'polytech-sousse-logo.png');
+  const logoDataUri = fs.existsSync(logoPath)
+    ? `data:image/png;base64,${fs.readFileSync(logoPath).toString('base64')}`
+    : '';
   const ragChunkCount = Array.isArray(ragCorpus) ? ragCorpus.length : 0;
   const evalMatch = evalRagPy.match(/EVAL_30\s*=\s*\[([\s\S]*?)\n\]/);
   const evalCount = evalMatch ? (evalMatch[1].match(/\("/g) || []).length : 31;
@@ -503,37 +553,47 @@ function main() {
   <link rel="stylesheet" href="${katexCssPath}"/>
   <style>
     @page { size: A4; margin: 20mm 16mm 20mm 16mm; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 9.8pt; line-height: 1.48; }
-    .cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid #0284c7; border-radius: 10px; padding: 24px 28px; page-break-after: always; background: #f8fafc; }
-    .cover h1 { font-size: 24pt; color: #0f172a; margin: 12px 0 8px 0; line-height: 1.18; }
-    .cover .sub { font-size: 12pt; color: #0369a1; font-weight: 600; margin-bottom: 18px; }
-    .tag { display: inline-block; padding: 4px 10px; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 999px; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 9.6pt; line-height: 1.46; margin: 0; }
+    .cover { height: 246mm; max-height: 250mm; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid #0284c7; border-radius: 10px; padding: 20px 24px; page-break-after: always; background: #f8fafc; overflow: hidden; }
+    .cover-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+    .cover-logo { height: 64px; width: auto; object-fit: contain; background: #ffffff; padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    .cover h1 { font-size: 22pt; color: #0f172a; margin: 10px 0 6px 0; line-height: 1.18; }
+    .cover .sub { font-size: 11.5pt; color: #0369a1; font-weight: 600; margin-bottom: 12px; }
+    .tag { display: inline-block; padding: 4px 10px; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 999px; font-size: 8.2pt; font-weight: 700; text-transform: uppercase; }
     h1, h2, h3, h4 { color: #0f172a; page-break-after: avoid; break-after: avoid; }
-    h2 { font-size: 14.5pt; border-bottom: 2px solid #0284c7; padding-bottom: 4px; margin-top: 18px; }
-    h3 { font-size: 11.2pt; color: #0369a1; margin-top: 14px; margin-bottom: 6px; }
-    h4 { font-size: 10.2pt; color: #1e293b; margin: 8px 0 4px 0; }
+    h2 { font-size: 14pt; border-bottom: 2px solid #0284c7; padding-bottom: 4px; margin-top: 16px; }
+    h3 { font-size: 11pt; color: #0369a1; margin-top: 12px; margin-bottom: 6px; }
+    h4 { font-size: 10pt; color: #1e293b; margin: 8px 0 4px 0; }
     .chapter { page-break-before: always; }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; font-size: 8.6pt; }
-    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; font-size: 8.5pt; page-break-inside: auto; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; word-break: break-word; }
     th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
     tr.hl td { background: #f0f9ff; }
     .formula-card { border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 6px; padding: 10px 12px; margin: 10px 0; background: #ffffff; break-inside: avoid; }
-    .math-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; margin: 6px 0; text-align: center; overflow-x: hidden; }
-    .example-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 5px; padding: 8px 10px; margin-top: 8px; font-size: 8.8pt; }
-    figure { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin: 12px 0; background: #ffffff; text-align: center; break-inside: avoid; }
-    figcaption { font-size: 8.5pt; color: #475569; margin-top: 4px; font-style: italic; }
+    .math-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; padding: 6px 8px; margin: 6px 0; text-align: center; }
+    .math-line { margin: 2px 0; }
+    .katex-display { margin: 0.2em 0 !important; }
+    .example-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 5px; padding: 8px 10px; margin-top: 8px; font-size: 8.7pt; }
+    figure { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin: 10px 0; background: #ffffff; text-align: center; break-inside: avoid; }
+    figcaption { font-size: 8.4pt; color: #475569; margin-top: 4px; font-style: italic; }
     .badge-sim { display: inline-block; padding: 2px 8px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 4px; font-size: 8pt; font-weight: 700; }
     .badge-real { display: inline-block; padding: 2px 8px; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 4px; font-size: 8pt; font-weight: 700; }
-    .muted { color: #64748b; font-size: 8.2pt; }
-    code { font-family: Consolas, monospace; font-size: 8.5pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+    .muted { color: #64748b; font-size: 8pt; }
+    code { font-family: Consolas, monospace; font-size: 8.3pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
     .toc li { margin: 4px 0; }
-    .katex { font-size: 1em; }
+    .katex { font-size: 0.96em; }
   </style>
 </head>
 <body>
   <div class="cover">
     <div>
-      <span class="tag">École Polytechnique de Sousse — 5ème année Génie Électrique &amp; Automatisme (EA)</span>
+      <div class="cover-header">
+        <span class="tag">École Polytechnique de Sousse — 5ème année Génie Électrique &amp; Automatisme (EA)</span>
+        ${logoDataUri ? `<img class="cover-logo" src="${logoDataUri}" alt="Logo École Polytechnique de Sousse"/>` : ''}
+      </div>
       <h1>4H2M — Maintenance Industrielle 4.0 &amp; Fiabilité</h1>
       <div class="sub">Rapport Technique Détaillé — Méthodes, Modèles Mathématiques, Études de Cas &amp; Architecture Logicielle</div>
       <p>Document académique généré automatiquement à partir des sources du dépôt (<em>Single Source of Truth</em>) afin de garantir une cohérence intégrale avec le portfolio interactif.</p>
@@ -552,8 +612,8 @@ function main() {
       </table>
       <table>
         <tbody>
-          <tr><td><strong>Encadrant</strong></td><td><em>à compléter</em></td></tr>
-          <tr><td><strong>Année universitaire</strong></td><td><em>à compléter</em></td></tr>
+          <tr><td><strong>Encadrant</strong></td><td><strong>${esc(SUPERVISOR_NAME)}</strong></td></tr>
+          <tr><td><strong>Année universitaire</strong></td><td><strong>${esc(ACADEMIC_YEAR)}</strong></td></tr>
           <tr><td><strong>Date de génération</strong></td><td>${esc(generatedDate)}</td></tr>
           <tr><td><strong>Version du dépôt</strong></td><td><code>portfolio-maintenance-4-0</code> (React ${esc(pkg.dependencies.react)}, Vite ${esc(pkg.devDependencies.vite)}, FastAPI/Python)</td></tr>
         </tbody>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, GraduationCap, ArrowLeft, ExternalLink } from 'lucide-react';
-import { CREATORS, CREATOR_PAIRS, CREATORS_COPY } from '../data/creators';
+import { CREATORS, CREATOR_PAIRS, CREATORS_COPY, SUPERVISOR_NAME, ACADEMIC_YEAR } from '../data/creators';
 import { DownloadReportButton } from '../components/common/DownloadReportButton';
 
 const ACCENT_STYLES: Record<'cyan' | 'indigo' | 'emerald', { border: string; badge: string; avatar: string }> = {
@@ -58,9 +58,21 @@ export const Createurs: React.FC = () => {
           </div>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-          {t.title}
-        </h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <img
+            src={`${import.meta.env.BASE_URL}images/polytech-sousse-logo.png`}
+            alt="Logo École Polytechnique de Sousse"
+            className="h-14 w-auto rounded-lg bg-white p-1.5 border border-slate-700/60 shadow-sm shrink-0"
+          />
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+              {t.title}
+            </h1>
+            <p className="text-xs font-mono text-cyan-400 mt-1">
+              {t.supervisorLabel} : {SUPERVISOR_NAME} · {t.academicYearLabel} : {ACADEMIC_YEAR}
+            </p>
+          </div>
+        </div>
 
         <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
           {t.intro}
@@ -126,12 +138,16 @@ export const Createurs: React.FC = () => {
         })}
       </div>
 
-      {/* Bloc Encadrement (optionnel, à activer lorsque le nom de l'enseignant est renseigné)
-      <div className="rounded-2xl bg-slate-900/50 border border-slate-800 p-5 text-xs text-slate-400">
-        <span className="font-mono font-bold text-slate-300 uppercase">Encadrement :</span>{' '}
-        À renseigner ultérieurement
+      <div className="rounded-2xl bg-slate-900/50 border border-slate-800 p-5 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="font-mono font-bold text-cyan-400 uppercase">{t.supervisorLabel} :</span>{' '}
+          <span className="font-semibold text-white">{SUPERVISOR_NAME}</span>
+        </div>
+        <div>
+          <span className="font-mono font-bold text-cyan-400 uppercase">{t.academicYearLabel} :</span>{' '}
+          <span className="font-semibold text-white">{ACADEMIC_YEAR}</span>
+        </div>
       </div>
-      */}
     </section>
   );
 };
