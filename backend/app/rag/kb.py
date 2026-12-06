@@ -13,7 +13,7 @@ from typing import Dict, List, Tuple
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 CORPUS_JSON_PATH = os.path.join(ROOT_DIR, "artifacts", "rag_corpus.json")
 
-_TOKEN_RE = re.compile(r"[a-zA-Z0-9_.-]+")
+_TOKEN_RE = re.compile(r"[a-zA-Z0-9.-]+")
 
 SYNONYM_GROUPS: List[List[str]] = [
     ["trs", "oee", "rendement", "synthetique", "effectiveness"],
@@ -118,28 +118,33 @@ class LocalRAGIndex:
 
     def is_in_domain(self, query: str) -> bool:
         toks = set(tokenize(query))
-        if any(t in DOMAIN_HINTS for t in toks):
-            return True
-        for t in toks:
-            if t in self._df and len(t) >= 3:
-                return True
-        return False
+        return any(t in DOMAIN_HINTS for t in toks)
 
-    def _detect_boost_targets(self, query: str) -> Tuple[List[str], List[str]]:
+    def _detect_boost_targets(self, query: str) -> Tuple[List[str], List[str], List[str]]:
         q_norm = _strip_accents(query.lower())
         mod_boosts: List[str] = []
+        route_boosts: List[str] = []
         cat_boosts: List[str] = []
         for i in range(1, 7):
             if f"module {i}" in q_norm or f"module-{i}" in q_norm or f"m{i}" in q_norm.split():
-                mod_boosts.append(f"Module {i}")
+                mod_boosts.extend([f"Module {i}", f"M{i}"])
+                route_boosts.append(f"/module-{i}")
         for i in range(1, 5):
             if f"cas {i}" in q_norm or f"case {i}" in q_norm or f"cas{i}" in q_norm:
                 mod_boosts.append(f"Cas {i}")
+        if "6312" in q_norm or "bpfi" in q_norm:
+            mod_boosts.append("Cas 1")
+            route_boosts.append("/etudes-de-cas#case-motor-55kw")
+        if "fft" in q_norm:
+            route_boosts.append("/calculateurs")
+            cat_boosts.append("calculator")
+        if any(w in q_norm for w in ["roi", "economie", "annuelle", "gain", "rmse", "kwh"]):
+            cat_boosts.append("case-metrics")
         if any(w in q_norm for w in ["calcul", "formule", "bpfi", "trs", "trg", "rmse", "mtbf", "mttr", "oee", "rul"]):
             cat_boosts.extend(["formula", "calculation", "calculator", "case-metrics"])
         if any(w in q_norm for w in ["carte", "sitemap", "pages", "navigation", "trouve"]):
             cat_boosts.append("sitemap")
-        return mod_boosts, cat_boosts
+        return mod_boosts, route_boosts, cat_boosts
 
     def search_with_scores(
         self, query: str, top_k: int = 6, level: str = "technicien"
@@ -156,7 +161,7 @@ class LocalRAGIndex:
 
         n_docs = len(self.chunks)
         k1, b = 1.5, 0.75
-        mod_boosts, cat_boosts = self._detect_boost_targets(query)
+        mod_boosts, route_boosts, cat_boosts = self._detect_boost_targets(query)
         scored: List[Tuple[float, KBChunk]] = []
 
         for idx, ch in enumerate(self.chunks):
@@ -175,9 +180,13 @@ class LocalRAGIndex:
                 continue
 
             if mod_boosts and any(mb.lower() in ch.module.lower() for mb in mod_boosts):
+                score *= 1.65
+                if ch.category in {"case-study", "case-metrics", "calculation", "module-intro"}:
+                    score *= 1.3
+            if route_boosts and any(ch.route.startswith(rb) for rb in route_boosts):
                 score *= 1.45
             if cat_boosts and ch.category in cat_boosts:
-                score *= 1.25
+                score *= 1.85 if ch.category == "case-metrics" else 1.45
             if ch.level == level or (level == "etudiant" and ch.level == "technicien"):
                 score *= 1.1
 

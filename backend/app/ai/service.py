@@ -167,6 +167,12 @@ def _build_calc_block_if_relevant(query: str, lang: LangType) -> str:
             "- **Formules** : $MTBF = \\frac{\\sum TBF_i}{N}$ (h), $MTTR = \\frac{\\sum TTR_i}{N}$ (h), $A_i = \\frac{MTBF}{MTBF + MTTR}$.\n"
             "- **Application numérique (exemple Module 1)** : pour $MTBF = 450\\text{ h}$ et $MTTR = 5\\text{ h}$, $A_i = \\frac{450}{450 + 5} = \\mathbf{98{,}90\\%}$."
         )
+    if ("cas 3" in q or "air comprime" in q or "compresseur" in q) and ("roi" in q or "economie" in q or "fuite" in q):
+        return (
+            "\n\n#### Bilan énergétique & ROI — Centrale d'air comprimé 250 kW (Cas 3, ISO 50001)\n"
+            "- **Formule ROI** : $ROI = \\frac{CAPEX}{\\text{Gain annuel (€/an)}} \\times 12$ (mois) ; $\\Delta E = \\sum \\text{Actions}$ (kWh/an).\n"
+            "- **Application numérique (4 actions)** : colmatage des 47 fuites (`380 Nm³/h`, 31,67 % sur 6 500 h) + abaissement pression + variateur + récupération chaleur = **291 003 kWh/an**, **46 560 €/an**, **15,1 t CO₂/an**, **ROI = 3,7 mois** (simulation représentative)."
+        )
     if "cmapss" in q or "rmse" in q or ("rul" in q and ("cas 4" in q or "fd00" in q)):
         return (
             "\n\n#### Indicateurs NASA C-MAPSS (Cas 4 — Données réelles)\n"
@@ -212,7 +218,7 @@ def _format_deterministic_reply(
         details = f"**{top.title}**\n\n{top.text}"
         if len(chunks) > 1 and level in {"technicien", "etudiant", "ingenieur"}:
             details += f"\n\n**Related context ({chunks[1].title}):** {chunks[1].text}"
-        sources_md = "\n".join(f"- [{c.title}]({c.route})" for c in unique_sources[:4])
+        sources_md = "\n".join(f"- [{c.title}]({c.route})" for c in unique_sources[:5])
         follow_md = "\n".join(f"- {q}" for q in followups)
         return f"{header}\n\n{details}{calc_block}{transparency}\n\n### Sources\n{sources_md}\n\n### Suggested follow-up questions\n{follow_md}"
 
@@ -227,8 +233,10 @@ def _format_deterministic_reply(
         details += f"\n\n**Complément ({chunks[1].title}) :** {chunks[1].text}"
     if len(chunks) > 2 and level == "ingenieur":
         details += f"\n\n**Référence croisée ({chunks[2].title}) :** {chunks[2].text}"
+    if len(chunks) > 3 and level == "ingenieur":
+        details += f"\n\n**Détail complémentaire ({chunks[3].title}) :** {chunks[3].text}"
 
-    sources_md = "\n".join(f"- [{c.title}]({c.route})" for c in unique_sources[:4])
+    sources_md = "\n".join(f"- [{c.title}]({c.route})" for c in unique_sources[:5])
     follow_md = "\n".join(f"- {q}" for q in followups)
     return f"{header}\n\n{details}{calc_block}{transparency}\n\n### Sources\n{sources_md}\n\n### Questions de suivi\n{follow_md}"
 
@@ -286,7 +294,7 @@ async def generate_ai_response(
 
     chunks = [c for _, c in scored]
     followups = _suggest_followups(chunks, lang)
-    citations = [{"id": c.id, "title": c.title, "route": c.route} for c in chunks[:4]]
+    citations = [{"id": c.id, "title": c.title, "route": c.route} for c in chunks[:5]]
 
     context_block = "\n".join(
         f"- [id={c.id} | source={c.source} | route={c.route} | module={c.module}]: {c.text}"

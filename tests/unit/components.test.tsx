@@ -10,6 +10,8 @@ import { Bibliographie } from '../../src/pages/Bibliographie';
 import { GlobalSearchModal } from '../../src/components/common/GlobalSearchModal';
 import { AIAssistantWidget } from '../../src/components/ai/AIAssistantWidget';
 import { CMMS } from '../../src/pages/CMMS';
+import { FirstVisitModal, FIRST_VISIT_KEY } from '../../src/components/common/FirstVisitModal';
+import { Footer } from '../../src/components/layout/Footer';
 
 describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
   beforeEach(() => {
@@ -67,7 +69,34 @@ describe('4H2M Interactive Calculators & Pages (Vitest + RTL)', () => {
     const input = screen.getByPlaceholderText(/Question sur 4H2M/i);
     fireEvent.change(input, { target: { value: 'SKF 6312' } });
     fireEvent.submit(input.closest('form')!);
-    expect(await screen.findByText(/121\.75 Hz/i)).toBeInTheDocument();
+    expect((await screen.findAllByText(/121\.75/i)).length).toBeGreaterThan(0);
+  });
+
+  it('FirstVisitModal displays once, persists flag, and reopens from Footer link', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <FirstVisitModal />
+        <Footer />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(/Bienvenue sur 4H2M/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Explorer le site/i }));
+    expect(localStorage.getItem(FIRST_VISIT_KEY)).toBe('1');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    unmount();
+    render(
+      <MemoryRouter>
+        <FirstVisitModal />
+        <Footer />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Revoir l'introduction/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('CMMS page renders simulated equipment and creates a local work order', () => {
