@@ -31,6 +31,7 @@ function esc(value) {
 function toLatex(raw) {
   let s = String(raw ?? '').trim();
   const replacements = [
+    [/∫/g, '\\int '],
     [/√3/g, '\\sqrt{3}'],
     [/√/g, '\\sqrt'],
     [/sqrt\(([^()]+)\)/g, '\\sqrt{$1}'],
@@ -57,10 +58,11 @@ function toLatex(raw) {
     [/Γ/g, '\\Gamma '],
     [/Δ/g, '\\Delta '],
     [/\^\(([^()]+)\)/g, '^{$1}'],
+    [/(?<!_)\b(Disponibilité|Performance|Qualité|Cadence|réelle|nominale|Bonnes|Totales|charge|avec|et|vs)\b/g, '\\text{ $1 }'],
+    [/_([a-zA-ZÀ-ÿ0-9]{2,}(?:_[a-zA-ZÀ-ÿ0-9]+)*)/g, (_, sub) => `_{\\text{${sub.replace(/_/g, ' ')}}}`],
     [/\bexp\(/g, '\\exp('],
     [/\bln\(/g, '\\ln('],
     [/\bcos\s+/g, '\\cos '],
-    [/\b(Disponibilité|Performance|Qualité|Cadence|réelle|nominale|Bonnes|Totales|charge|utile|absorbée|énergie|préventive|corrective|indisponibilité|avec|et|vs)\b/g, '\\text{ $1 }'],
   ];
   for (const [pat, rep] of replacements) {
     s = s.replace(pat, rep);
@@ -476,7 +478,7 @@ function main() {
       .map(
         (kc) => `<tr>
           <td><strong>${esc(kc.label)}</strong></td>
-          <td><code>${esc(kc.formula)}</code></td>
+          <td>${renderMath(kc.formula, false)}</td>
           <td><strong>${esc(kc.result)}</strong></td>
           <td>${esc(kc.explanation)}</td>
         </tr>`
@@ -555,7 +557,12 @@ function main() {
     @page { size: A4; margin: 20mm 16mm 20mm 16mm; }
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 9.6pt; line-height: 1.46; margin: 0; }
-    .cover { height: 246mm; max-height: 250mm; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid #0284c7; border-radius: 10px; padding: 20px 24px; page-break-after: always; background: #f8fafc; overflow: hidden; }
+    .cover { height: 246mm; max-height: 250mm; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; border: 2px solid #0284c7; border-radius: 10px; padding: 20px 24px; page-break-after: always; background: #f8fafc; overflow: hidden; }
+    .cover-summary { background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 8px; padding: 12px 16px; }
+    .cover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .cover-kpi { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px; padding: 8px 10px; }
+    .cover-kpi strong { display: block; font-size: 11pt; color: #0369a1; }
+    .cover-kpi span { font-size: 8pt; color: #334155; }
     .cover-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
     .cover-logo { height: 64px; width: auto; object-fit: contain; background: #ffffff; padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; }
     .cover h1 { font-size: 22pt; color: #0f172a; margin: 10px 0 6px 0; line-height: 1.18; }
@@ -585,6 +592,7 @@ function main() {
     code { font-family: Consolas, monospace; font-size: 8.3pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
     .toc li { margin: 4px 0; }
     .katex { font-size: 0.96em; }
+    .katex-mathml { display: none !important; }
   </style>
 </head>
 <body>
@@ -597,6 +605,15 @@ function main() {
       <h1>4H2M — Maintenance Industrielle 4.0 &amp; Fiabilité</h1>
       <div class="sub">Rapport Technique Détaillé — Méthodes, Modèles Mathématiques, Études de Cas &amp; Architecture Logicielle</div>
       <p>Document académique généré automatiquement à partir des sources du dépôt (<em>Single Source of Truth</em>) afin de garantir une cohérence intégrale avec le portfolio interactif.</p>
+    </div>
+
+    <div class="cover-summary">
+      <div style="font-size:9pt;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:0.04em;">Périmètre scientifique couvert</div>
+      <div class="cover-grid">
+        <div class="cover-kpi"><strong>6 Modules</strong><span>FMDS, GMAO 4.0, TPM, Prédictif, PHM, ISO 50001</span></div>
+        <div class="cover-kpi"><strong>8 Calculateurs</strong><span>TRS/TRG, LCC, SKF, Énergie, FFT, RUL, Weibull, IE1–IE5</span></div>
+        <div class="cover-kpi"><strong>4 Études de Cas</strong><span>Cas 1–3 simulés + Cas 4 réel NASA C-MAPSS</span></div>
+      </div>
     </div>
 
     <div>
@@ -761,8 +778,28 @@ const { html, missingFields } = main();
 
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ viewport: { width: 674, height: 1000 } });
   await page.setContent(html, { waitUntil: 'load' });
+  const domAudit = await page.evaluate(() => {
+    const katexErrs = [...document.querySelectorAll('.katex-error')].map((e) => e.textContent);
+    const overflows = [];
+    for (const sel of ['.math-box', 'table', 'figure', 'svg']) {
+      for (const el of document.querySelectorAll(sel)) {
+        if (el.scrollWidth > el.clientWidth + 4) {
+          overflows.push({ sel, sw: el.scrollWidth, cw: el.clientWidth, text: (el.textContent || '').slice(0, 70) });
+        }
+      }
+    }
+    const imgsOk = [...document.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0);
+    const txt = document.body.innerText;
+    const badWords = ['undefined', 'NaN', '[object Object]'].filter((w) => txt.includes(w));
+    return { katexErrs, overflowCount: overflows.length, overflows: overflows.slice(0, 10), imgsOk, badWords };
+  });
+  console.log('[build_report] Audit DOM:', JSON.stringify(domAudit));
+  if (domAudit.katexErrs.length > 0 || !domAudit.imgsOk || domAudit.badWords.length > 0) {
+    console.error('[build_report] Erreur détectée lors de l’audit DOM :', domAudit);
+    process.exit(1);
+  }
   await page.pdf({
     path: REPORT_PATH,
     format: 'A4',

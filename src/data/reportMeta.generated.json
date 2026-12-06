@@ -1,10 +1,10 @@
 {
   "fileName": "Rapport_4H2M_Maintenance_4.0.pdf",
   "publicPath": "rapport/Rapport_4H2M_Maintenance_4.0.pdf",
-  "sizeBytes": 684234,
-  "sizeLabel": "668 Ko",
-  "pageCount": 36,
-  "generatedAt": "2026-12-06T16:29:20.058Z",
+  "sizeBytes": 636775,
+  "sizeLabel": "622 Ko",
+  "pageCount": 43,
+  "generatedAt": "2026-12-06T16:41:36.074Z",
   "missingFields": [
     "Liens LinkedIn individuels des étudiants dans src/data/creators.ts (optionnels, vides)"
   ]
